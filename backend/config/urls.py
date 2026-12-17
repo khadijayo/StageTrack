@@ -15,8 +15,39 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.conf import settings
+from django.conf.urls.static import static
+from django.urls import include, path
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularSwaggerView,
+    SpectacularRedocView,
+)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path("api/v1/auth/", include("accounts.urls")),
+    path("api/v1/students/", include("profiles.urls")),
+    path("api/v1/", include("organizations.urls")),
+    path("api/v1/opportunities/", include("opportunities.urls")),
+    path("api/v1/applications/", include("applications.urls")),
+    path("api/v1/notifications/", include("notifications.urls")),
+    path("api/v1/", include("taxonomy.urls")),
+    path("api/v1/", include("placements.urls")),
+path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+
+path(
+    "api/docs/",
+    SpectacularSwaggerView.as_view(url_name="schema"),
+    name="swagger-ui",
+),
+
+path(
+    "api/redoc/",
+    SpectacularRedocView.as_view(url_name="schema"),
+    name="redoc",
+),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

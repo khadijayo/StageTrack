@@ -1,3 +1,6 @@
 from django.contrib import admin
+from .models import Opportunity, SavedOpportunity, UniversityOpportunityRecommendation
 
-# Register your models here.
+admin.site.register(Opportunity)
+admin.site.register(SavedOpportunity)
+admin.site.register(UniversityOpportunityRecommendation)
