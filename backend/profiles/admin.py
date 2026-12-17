@@ -1,3 +1,6 @@
 from django.contrib import admin
+from .models import StudentExperience, StudentProfile, StudentProject
 
-# Register your models here.
+admin.site.register(StudentProfile)
+admin.site.register(StudentProject)
+admin.site.register(StudentExperience)

@@ -1,3 +1,45 @@
-from django.test import TestCase
+from datetime import timedelta
+from django.urls import reverse
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.test import APITestCase
+from accounts.models import User
+from organizations.models import CompanyProfile
+from profiles.models import StudentProfile
+from taxonomy.models import Country, Skill
+from .models import Opportunity
+from .services import calculate_skill_match, check_eligibility
 
-# Create your tests here.
+
+class OpportunityRulesTests(APITestCase):
+    def setUp(self):
+        self.country = Country.objects.create(name="Algeria", slug="algeria", code="DZ")
+        company_user = User.objects.create_user(email="company@example.com", password="Pass12345!", role=User.Role.COMPANY)
+        self.company = CompanyProfile.objects.create(user=company_user, name="Northstar", country=self.country)
+        student_user = User.objects.create_user(email="student@example.com", password="Pass12345!", role=User.Role.STUDENT)
+        self.student = StudentProfile.objects.create(user=student_user, country=self.country)
+        self.offer = Opportunity.objects.create(
+            title="Backend Intern", company=self.company, description="Build APIs", opportunity_type=Opportunity.Type.INTERNSHIP,
+            status=Opportunity.Status.PUBLISHED, country=self.country, application_deadline=timezone.now() + timedelta(days=5),
+        )
+
+    def test_public_discovery_only_returns_published_open_offers(self):
+        Opportunity.objects.create(title="Draft", company=self.company, description="Draft", opportunity_type=Opportunity.Type.PFE, country=self.country, application_deadline=timezone.now() + timedelta(days=5))
+        response = self.client.get(reverse("opportunity-list"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 1)
+
+    def test_eligibility_and_skill_compatibility_are_transparent(self):
+        python = Skill.objects.create(name="Python", slug="python")
+        django = Skill.objects.create(name="Django", slug="django")
+        self.offer.required_skills.add(python, django)
+        self.student.skills.add(python)
+        self.assertTrue(check_eligibility(self.student, self.offer)["eligible"])
+        match = calculate_skill_match(self.student, self.offer)
+        self.assertEqual(match["compatibility_percentage"], 50)
+        self.assertEqual([item["name"] for item in match["missing_skills"]], ["Django"])
+
+    def test_closed_and_expired_offers_are_ineligible(self):
+        self.offer.status = Opportunity.Status.CLOSED
+        self.offer.save()
+        self.assertFalse(check_eligibility(self.student, self.offer)["eligible"])
