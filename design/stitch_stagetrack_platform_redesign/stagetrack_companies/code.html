@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StageTrack — Companies Directory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'hero-bg': '#181715',
+        'on-hero': '#FFFFFF',
+        'on-hero-muted': '#AEABA7',
+        'hero-surface': '#262421',
+        'hero-border': '#383531',
+        'partner-bg': '#FFEDE5',
+        'partner-text': '#763300',
+        'verified-bg': '#E6F4F2',
+        'verified-text': '#00504A',
+        'light-primary': '#181715',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2E2C29',
+        'light-on-primary-container': '#F5F0EC',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#00504A',
+        'light-tertiary': '#9B4500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#532200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E2DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F6',
+        'light-surface-container': '#F3F0EB',
+        'light-surface-container-high': '#EAE6DF',
+        'light-surface-container-highest': '#E2DDD5',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#E7E2D8',
+        'light-on-surface-variant': '#5C5852',
+        'light-outline': '#7A776F',
+        'light-outline-variant': '#E2DDD5',
+        'light-inverse-surface': '#181715',
+        'light-inverse-on-surface': '#FAF9F6',
+        'light-inverse-primary': '#CAC6C2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .sidebar-panel { transition: width 220ms cubic-bezier(0.2, 0, 0, 1), transform 220ms cubic-bezier(0.2, 0, 0, 1); }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button id="sidebar-toggle-btn" type="button" hidden aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+        <a href="../home/StageTrackHome.html" class="flex items-center gap-2.5 rounded">
+          <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md">S</span>
+          <span class="font-headline text-headline-sm text-light-on-surface tracking-tight">StageTrack</span>
+        </a>
+      </div>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-1">
+        <a href="../home/StageTrackHome.html" data-i18n="nav.home" class="px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg">Home</a>
+        <a href="../opportunities/StageTrackOpportunities.html" data-i18n="nav.opportunities" class="px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg">Opportunities</a>
+        <a href="../companies/StageTrackCompanies.html" aria-current="page" data-i18n="nav.companies" class="px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Companies</a>
+        <a href="../about/StageTrackAbout.html" data-i18n="nav.about" class="px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg">About</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <div role="group" aria-label="Language selector" class="inline-flex items-center rounded border border-light-outline-variant bg-light-surface-container p-0.5">
+          <button type="button" data-lang-btn="en" class="px-2.5 py-1 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm">EN</button>
+          <button type="button" data-lang-btn="fr" class="px-2.5 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant">FR</button>
+        </div>
+        <div id="visitor-auth-actions" class="flex items-center gap-2">
+          <button type="button" data-open-auth="login" data-i18n="nav.login" class="px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-lg hover:bg-light-surface-container">Log in</button>
+          <button type="button" data-open-auth="signup" data-i18n="nav.signup" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Sign up</button>
+        </div>
+        <div id="user-auth-actions" hidden class="flex items-center gap-2">
+          <span id="auth-role-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-md"></span>
+          <button id="logout-btn" type="button" data-i18n="nav.logout" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface font-label text-label-md">Log out</button>
+        </div>
+      </div>
+    </div>
+    <div class="md:hidden border-t border-light-outline-variant px-4 py-2 flex items-center gap-2 overflow-x-auto bg-light-surface">
+      <a href="../home/StageTrackHome.html" data-i18n="nav.home" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md whitespace-nowrap">Home</a>
+      <a href="../opportunities/StageTrackOpportunities.html" data-i18n="nav.opportunities" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md whitespace-nowrap">Opportunities</a>
+      <a href="../companies/StageTrackCompanies.html" aria-current="page" data-i18n="nav.companies" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md whitespace-nowrap">Companies</a>
+      <a href="../about/StageTrackAbout.html" data-i18n="nav.about" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md whitespace-nowrap">About</a>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-[1024px] relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" hidden class="fixed inset-0 z-30 bg-hero-bg/50 lg:hidden"></div>
+    <aside id="app-sidebar" hidden aria-label="Workspace sidebar" class="sidebar-panel fixed lg:sticky top-16 left-0 z-30 min-h-[1024px] w-64 bg-light-surface border-r border-light-outline-variant flex flex-col justify-between shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-3 flex flex-col gap-4">
+        <div class="flex items-center justify-between px-2 pt-1">
+          <span id="sidebar-role-heading" class="sidebar-label font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Student Workspace</span>
+          <button id="sidebar-collapse-desktop" type="button" aria-label="Collapse sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded hover:bg-light-surface-container text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+          </button>
+        </div>
+        <nav id="sidebar-links" class="flex flex-col gap-1"></nav>
+      </div>
+      <div class="p-3 border-t border-light-outline-variant">
+        <div class="sidebar-label px-2 py-2 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <p class="font-label text-label-md text-light-on-surface" id="sidebar-user-name">Yasmine Benali</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant" id="sidebar-user-sub">ESI Algiers · Master&#39;s</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0">
+      <section class="bg-light-surface border-b border-light-outline-variant py-10 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto">
+          <p class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant mb-2" data-i18n="comp.eyebrow">DIRECTORY</p>
+          <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface" data-i18n="comp.title">Companies</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-2 max-w-2xl" data-i18n="comp.subtitle">
+            Organisations publishing internships and final-year projects on StageTrack. Verified organisations have confirmed their legal details; partner organisations additionally hold an agreement with a university.
+          </p>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <!-- Improved Search & Filters -->
+        <div class="bg-light-surface border border-light-outline-variant rounded-md p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="comp-search" type="search" data-i18n-placeholder="comp.searchPlaceholder" placeholder="Search company or city..." class="w-full pl-9 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+          </div>
+          <select id="comp-country" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+            <option value data-i18n="filter.anyCountry">Any country</option>
+            <option value="Algeria">Algeria</option>
+            <option value="France">France</option>
+            <option value="Germany">Germany</option>
+            <option value="Canada">Canada</option>
+            <option value="United Arab Emirates">United Arab Emirates</option>
+          </select>
+          <select id="comp-industry" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+            <option value data-i18n="comp.anyIndustry">Any category</option>
+            <option value="Software &amp; Cloud">Software &amp; Cloud</option>
+            <option value="Mobility &amp; Telecom">Mobility &amp; Telecom</option>
+            <option value="Engineering &amp; Energy">Engineering &amp; Energy</option>
+            <option value="Gaming &amp; Robotics">Gaming &amp; Robotics</option>
+          </select>
+          <select id="comp-status" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+            <option value data-i18n="comp.anyStatus">Any verification status</option>
+            <option value="PARTNER">Partner</option>
+            <option value="VERIFIED">Verified</option>
+          </select>
+          <div class="flex items-center justify-between px-2">
+            <span id="comp-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">9 organisations</span>
+            <button id="comp-clear" type="button" class="font-label text-label-md text-light-on-surface hover:underline" data-i18n="filter.clear">Clear</button>
+          </div>
+        </div>
+
+        <div id="comp-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"></div>
+
+        <div id="comp-empty" hidden class="bg-light-surface border border-light-outline-variant rounded-md p-12 text-center flex flex-col items-center gap-3">
+          <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant">apartment</span>
+          <h3 class="font-headline text-headline-sm text-light-on-surface" data-i18n="comp.emptyTitle">No organisations match your filters</h3>
+          <button id="comp-empty-reset" type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg" data-i18n="empty.reset">Reset all filters</button>
+        </div>
+      </section>
+
+      <footer class="border-t border-light-outline-variant bg-light-surface mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-2 font-body text-body-sm text-light-on-surface-variant">
+          <span data-i18n="footer.copy">© 2026 StageTrack. Academic team project — demonstration interface.</span>
+          <span data-i18n="footer.demo">Demo data only · Preserves backend API structure</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Company Profile Modal (with associated internships & PFE + Apply actions) -->
+  <div id="profile-modal" hidden role="dialog" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-hero-bg/60">
+    <div class="bg-light-surface border border-light-outline-variant rounded-lg w-full max-w-lg p-6 shadow-xl flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="prof-name" class="font-headline text-headline-md text-light-on-surface"></h2>
+          <p id="prof-meta" class="font-body text-body-sm text-light-on-surface-variant"></p>
+        </div>
+        <button id="prof-close" type="button" aria-label="Close" class="w-8 h-8 rounded hover:bg-light-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span></button>
+      </div>
+      <p id="prof-bio" class="font-body text-body-md text-light-on-surface"></p>
+      <div class="pt-3 border-t border-light-outline-variant flex flex-col gap-2.5">
+        <p class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant" data-i18n="comp.assocOpps">Associated internships &amp; PFE</p>
+        <div id="prof-offers-list" class="flex flex-col gap-2"></div>
+      </div>
+      <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between">
+        <span id="prof-opps" class="font-mono text-mono-sm text-light-on-surface-variant"></span>
+        <a href="../opportunities/StageTrackOpportunities.html" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg" data-i18n="comp.viewOpps">View open opportunities</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-hero-bg/60">
+    <div class="bg-light-surface border border-light-outline-variant rounded-lg w-full max-w-md p-6 shadow-xl flex flex-col gap-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="auth-modal-title" class="font-headline text-headline-md text-light-on-surface" data-i18n="auth.signupTitle">Create your StageTrack account</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5" data-i18n="auth.subtitle">Select your role or sign in with a demo workspace.</p>
+        </div>
+        <button id="auth-close-btn" type="button" aria-label="Close" class="w-8 h-8 rounded hover:bg-light-surface-container flex items-center justify-center text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-1 p-1 rounded bg-light-surface-container">
+        <button type="button" id="tab-login" class="py-1.5 rounded-sm font-label text-label-md text-light-on-surface-variant" data-i18n="nav.login">Log in</button>
+        <button type="button" id="tab-signup" class="py-1.5 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm" data-i18n="nav.signup">Sign up</button>
+      </div>
+      <form id="auth-form" novalidate class="flex flex-col gap-3.5">
+        <div class="flex flex-col gap-1.5">
+          <label for="auth-role" class="font-label text-label-md text-light-on-surface" data-i18n="auth.roleLabel">Account role</label>
+          <select id="auth-role" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface">
+            <option value="student" data-i18n="auth.roleStudent">Student</option>
+            <option value="company" data-i18n="auth.roleCompany">Company</option>
+            <option value="university" data-i18n="auth.roleUniversity">University</option>
+          </select>
+        </div>
+        <div id="auth-name-group" class="flex flex-col gap-1.5">
+          <label for="auth-name" class="font-label text-label-md text-light-on-surface" data-i18n="auth.nameLabel">Full name or organisation</label>
+          <input id="auth-name" type="text" placeholder="Yasmine Benali" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="auth-email" class="font-label text-label-md text-light-on-surface" data-i18n="auth.emailLabel">Email address</label>
+          <input id="auth-email" type="email" placeholder="yasmine@esi.dz" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="auth-password" class="font-label text-label-md text-light-on-surface" data-i18n="auth.passwordLabel">Password</label>
+          <input id="auth-password" type="password" placeholder="••••••••" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface">
+        </div>
+        <p id="auth-error" hidden role="alert" class="px-3 py-2 rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></p>
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container" data-i18n="auth.submitSignup">Create account</button>
+      </form>
+      <div class="pt-3 border-t border-light-outline-variant">
+        <p class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant mb-2" data-i18n="auth.demoTitle">Quick demo sign-in (shows role sidebar)</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-demo-role="student" class="px-2 py-1.5 rounded border border-light-outline-variant hover:bg-light-surface-container font-label text-label-md" data-i18n="auth.demoStudent">Student</button>
+          <button type="button" data-demo-role="company" class="px-2 py-1.5 rounded border border-light-outline-variant hover:bg-light-surface-container font-label text-label-md" data-i18n="auth.demoCompany">Company</button>
+          <button type="button" data-demo-role="university" class="px-2 py-1.5 rounded border border-light-outline-variant hover:bg-light-surface-container font-label text-label-md" data-i18n="auth.demoUniv">University</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" hidden role="status" class="fixed bottom-5 right-5 z-50 bg-hero-bg text-on-hero px-4 py-3 rounded-md shadow-lg border border-hero-border font-body text-body-sm flex items-center gap-2.5">
+    <span class="material-symbols-outlined text-[18px] text-light-secondary-container" aria-hidden="true">check_circle</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    (function() {
+      const COMPANIES = [
+        { initials: "Y", name: "Yassir", badge: "PARTNER", category: "Mobility & Telecom", sector: "Mobility & Technology", city: "Algiers", country: "Algeria", opps: 3, bioEn: "Super-app for mobility, delivery and financial services across North and West Africa. Engineering teams build products for millions of users.", bioFr: "Super-app de mobilité, livraison et services financiers en Afrique du Nord et de l'Ouest.", offers: [{ titleEn: "Backend Engineering Intern", titleFr: "Stagiaire Ingénierie Backend", type: "Internship", durEn: "6 months", durFr: "6 mois" }, { titleEn: "Data Science PFE — Rider Analytics", titleFr: "PFE Data Science — Analytique", type: "PFE", durEn: "5 months", durFr: "5 mois" }] },
+        { initials: "CE", name: "Capgemini Engineering", badge: "VERIFIED", category: "Software & Cloud", sector: "IT & Engineering Consulting", city: "Paris", country: "France", opps: 2, bioEn: "Global engineering and technology consultancy working on cloud transformation, digital manufacturing and data platforms.", bioFr: "Conseil mondial en ingénierie et technologie sur le cloud, l'industrie numérique et les plateformes data.", offers: [{ titleEn: "Cloud Infrastructure Intern", titleFr: "Stagiaire Infrastructure Cloud", type: "Internship", durEn: "6 months", durFr: "6 mois" }] },
+        { initials: "SE", name: "Siemens Energy", badge: "VERIFIED", category: "Engineering & Energy", sector: "Energy Technology", city: "Munich", country: "Germany", opps: 3, bioEn: "Builds and services power generation and transmission systems. Hosts students on grid automation and industrial software.", bioFr: "Conçoit des systèmes de production et transport d'énergie. Accueille des stagiaires en automatisation et logiciel industriel.", offers: [{ titleEn: "Solar Materials Research PFE", titleFr: "PFE Recherche Matériaux Solaires", type: "PFE", durEn: "6 months", durFr: "6 mois" }, { titleEn: "Embedded Grid Telemetry Intern", titleFr: "Stagiaire Télémétrie Embarquée", type: "Internship", durEn: "5 months", durFr: "5 mois" }] },
+        { initials: "SH", name: "Sopra HR Software", badge: "VERIFIED", category: "Software & Cloud", sector: "HR Technology", city: "Algiers", country: "Algeria", opps: 2, bioEn: "Payroll and human-capital software publisher with a development centre in Algiers serving clients in 30 countries.", bioFr: "Éditeur de logiciels RH et paie avec un centre de développement à Alger servant 30 pays.", offers: [{ titleEn: "DevOps Intern", titleFr: "Stagiaire DevOps", type: "Internship", durEn: "6 months", durFr: "6 mois" }] },
+        { initials: "UM", name: "Ubisoft Montréal", badge: "VERIFIED", category: "Gaming & Robotics", sector: "Video Games", city: "Montreal", country: "Canada", opps: 1, bioEn: "One of the world's largest game development studios, home to gameplay, engine and online-services teams.", bioFr: "L'un des plus grands studios de jeux vidéo au monde, réunissant des équipes moteur, gameplay et services en ligne.", offers: [{ titleEn: "C++ Gameplay Engine Intern", titleFr: "Stagiaire Moteur Gameplay C++", type: "Internship", durEn: "4 months", durFr: "4 mois" }] },
+        { initials: "D", name: "Djezzy", badge: "PARTNER", category: "Mobility & Telecom", sector: "Telecommunications", city: "Algiers", country: "Algeria", opps: 2, bioEn: "Mobile network operator serving millions of subscribers in Algeria, with network engineering and IT departments in Algiers.", bioFr: "Opérateur télécom en Algérie avec des équipes d'ingénierie réseau et IT basées à Alger.", offers: [{ titleEn: "5G Core Network PFE", titleFr: "PFE Réseau Cœur 5G", type: "PFE", durEn: "6 months", durFr: "6 mois" }] },
+        { initials: "ND", name: "Nexa Digital", badge: "", category: "Software & Cloud", sector: "Software Studio", city: "Oran", country: "Algeria", opps: 1, bioEn: "Product studio building mobile apps for retail and logistics clients in North Africa. Small teams and direct mentoring.", bioFr: "Studio produit créant des applications mobiles pour la logistique et le commerce en Afrique du Nord.", offers: [{ titleEn: "Mobile Flutter Developer PFE", titleFr: "PFE Développeur Mobile Flutter", type: "PFE", durEn: "5 months", durFr: "5 mois" }] },
+        { initials: "ET", name: "Emirates Tech Hub", badge: "VERIFIED", category: "Software & Cloud", sector: "Cloud & Cybersecurity", city: "Dubai", country: "United Arab Emirates", opps: 1, bioEn: "Regional technology services company delivering cloud migration and managed security for banking and aviation.", bioFr: "Entreprise de services technologiques spécialisée en migration cloud et cybersécurité.", offers: [{ titleEn: "SOC Analyst Intern", titleFr: "Stagiaire Analyste SOC", type: "Internship", durEn: "6 months", durFr: "6 mois" }] },
+        { initials: "AR", name: "Atlas Robotics Lab", badge: "", category: "Gaming & Robotics", sector: "Robotics & Embedded", city: "Constantine", country: "Algeria", opps: 1, bioEn: "Early-stage robotics lab prototyping agricultural drones and industrial inspection robots with university partners.", bioFr: "Laboratoire de robotique concevant des drones agricoles et robots d'inspection avec des universités partenaires.", offers: [{ titleEn: "Autonomous Drone Vision PFE", titleFr: "PFE Vision par Ordinateur Drone", type: "PFE", durEn: "6 months", durFr: "6 mois" }] }
+      ];
+
+      const I18N = {
+        en: {
+          "nav.home": "Home", "nav.opportunities": "Opportunities", "nav.companies": "Companies", "nav.about": "About",
+          "nav.login": "Log in", "nav.signup": "Sign up", "nav.logout": "Log out",
+          "comp.eyebrow": "DIRECTORY", "comp.title": "Companies", "comp.subtitle": "Organisations publishing internships and final-year projects on StageTrack. Verified organisations have confirmed their legal details; partner organisations additionally hold an agreement with a university.",
+          "comp.searchPlaceholder": "Search company or city...", "filter.anyCountry": "Any country", "comp.anyIndustry": "Any category", "comp.anyStatus": "Any verification status", "filter.clear": "Clear",
+          "comp.emptyTitle": "No organisations match your filters", "empty.reset": "Reset all filters", "comp.viewProfile": "View profile", "comp.viewOpps": "View open opportunities", "comp.assocOpps": "Associated internships & PFE", "btn.apply": "Apply",
+          "auth.loginTitle": "Log in to StageTrack", "auth.signupTitle": "Create your StageTrack account", "auth.subtitle": "Select your role or sign in with a demo workspace.",
+          "auth.roleLabel": "Account role", "auth.roleStudent": "Student", "auth.roleCompany": "Company", "auth.roleUniversity": "University",
+          "auth.nameLabel": "Full name or organisation", "auth.emailLabel": "Email address", "auth.passwordLabel": "Password",
+          "auth.submitLogin": "Log in", "auth.submitSignup": "Create account", "auth.demoTitle": "Quick demo sign-in (shows role sidebar)",
+          "auth.demoStudent": "Student", "auth.demoCompany": "Company", "auth.demoUniv": "University",
+          "err.email": "Please enter a valid email address.", "err.password": "Password must be at least 6 characters.", "err.name": "Please enter your full name or organisation.",
+          "toast.applied": "Application started — check your Student sidebar.", "toast.signedIn": "Signed in. Role sidebar is now active.", "toast.signedOut": "Signed out. Sidebar hidden for visitors.",
+          "footer.copy": "© 2026 StageTrack. Academic team project — demonstration interface.", "footer.demo": "Demo data only · Preserves backend API structure"
+        },
+        fr: {
+          "nav.home": "Accueil", "nav.opportunities": "Opportunités", "nav.companies": "Entreprises", "nav.about": "À propos",
+          "nav.login": "Connexion", "nav.signup": "Inscription", "nav.logout": "Déconnexion",
+          "comp.eyebrow": "ANNUAIRE", "comp.title": "Entreprises", "comp.subtitle": "Organisations publiant des stages et PFE sur StageTrack. Les entreprises vérifiées ont confirmé leurs informations légales ; les partenaires disposent d'une convention universitaire.",
+          "comp.searchPlaceholder": "Rechercher une entreprise ou ville...", "filter.anyCountry": "Tous les pays", "comp.anyIndustry": "Toutes catégories", "comp.anyStatus": "Tous les statuts", "filter.clear": "Réinitialiser",
+          "comp.emptyTitle": "Aucune organisation trouvée", "empty.reset": "Réinitialiser les filtres", "comp.viewProfile": "Voir le profil", "comp.viewOpps": "Voir les offres ouvertes", "comp.assocOpps": "Stages & PFE associés", "btn.apply": "Postuler",
+          "auth.loginTitle": "Connexion à StageTrack", "auth.signupTitle": "Créer votre compte StageTrack", "auth.subtitle": "Choisissez votre rôle ou connectez-vous avec un espace démo.",
+          "auth.roleLabel": "Rôle du compte", "auth.roleStudent": "Étudiant", "auth.roleCompany": "Entreprise", "auth.roleUniversity": "Université",
+          "auth.nameLabel": "Nom complet ou organisation", "auth.emailLabel": "Adresse e-mail", "auth.passwordLabel": "Mot de passe",
+          "auth.submitLogin": "Se connecter", "auth.submitSignup": "Créer un compte", "auth.demoTitle": "Connexion démo rapide (affiche la barre latérale)",
+          "auth.demoStudent": "Étudiant", "auth.demoCompany": "Entreprise", "auth.demoUniv": "Université",
+          "err.email": "Veuillez saisir une adresse e-mail valide.", "err.password": "Le mot de passe doit contenir au moins 6 caractères.", "err.name": "Veuillez saisir votre nom complet ou organisation.",
+          "toast.applied": "Candidature initiée — consultez votre espace Étudiant.", "toast.signedIn": "Connecté. La barre latérale du rôle est active.", "toast.signedOut": "Déconnecté. Barre latérale masquée pour les visiteurs.",
+          "footer.copy": "© 2026 StageTrack. Projet académique — interface de démonstration.", "footer.demo": "Données de démonstration · Structure API préservée"
+        }
+      };
+
+      const SIDEBAR_MENUS = {
+        student: { title: { en: "Student Workspace", fr: "Espace Étudiant" }, user: { name: "Yasmine Benali", sub: { en: "ESI Algiers · Master's", fr: "ESI Alger · Master" } }, links: [{ icon: "home", en: "Home", fr: "Accueil", href: "../home/StageTrackHome.html" }, { icon: "work_outline", en: "Opportunities", fr: "Opportunités", href: "../opportunities/StageTrackOpportunities.html" }, { icon: "apartment", en: "Companies", fr: "Entreprises", href: "../companies/StageTrackCompanies.html", active: true }] },
+        company: { title: { en: "Company Workspace", fr: "Espace Entreprise" }, user: { name: "Yassir Talent Team", sub: { en: "Partner · Algiers", fr: "Partenaire · Alger" } }, links: [{ icon: "home", en: "Home", fr: "Accueil", href: "../home/StageTrackHome.html" }, { icon: "apartment", en: "Company Profile", fr: "Profil entreprise", href: "../companies/StageTrackCompanies.html", active: true }, { icon: "add_circle_outline", en: "Publish Offer", fr: "Publier une offre", href: "../opportunities/StageTrackOpportunities.html" }] },
+        university: { title: { en: "University Workspace", fr: "Espace Université" }, user: { name: "Dr. Nadia L. — ESI", sub: { en: "Internships Office", fr: "Bureau des stages" } }, links: [{ icon: "home", en: "Home", fr: "Accueil", href: "../home/StageTrackHome.html" }, { icon: "school", en: "Institution Hub", fr: "Établissements", href: "../opportunities/StageTrackOpportunities.html#institutions" }, { icon: "apartment", en: "Partner Companies", fr: "Entreprises partenaires", href: "../companies/StageTrackCompanies.html", active: true }] }
+      };
+
+      const store = { get(k, f) { try { return localStorage.getItem(k) || f; } catch { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+      let lang = store.get("st_lang", "en");
+      let role = store.get("st_role", "");
+      let authMode = "signup";
+      let sidebarCollapsed = false;
+
+      function showToast(k) {
+        const t = document.getElementById("toast");
+        document.getElementById("toast-msg").textContent = I18N[lang][k] || k;
+        t.hidden = false;
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
+      }
+
+      function renderCompanies() {
+        const q = document.getElementById("comp-search").value.toLowerCase();
+        const c = document.getElementById("comp-country").value;
+        const ind = document.getElementById("comp-industry").value;
+        const s = document.getElementById("comp-status").value;
+        const list = COMPANIES.filter(x => {
+          if (q && !x.name.toLowerCase().includes(q) && !x.city.toLowerCase().includes(q) && !x.sector.toLowerCase().includes(q)) return false;
+          if (c && x.country !== c) return false;
+          if (ind && x.category !== ind) return false;
+          if (s && x.badge !== s) return false;
+          return true;
+        });
+        document.getElementById("comp-count").textContent = `${list.length} organisations`;
+        const grid = document.getElementById("comp-grid");
+        const empty = document.getElementById("comp-empty");
+        if (!list.length) { grid.innerHTML = ""; empty.hidden = false; return; }
+        empty.hidden = true;
+        grid.innerHTML = list.map((x, idx) => `
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col justify-between gap-4 shadow-sm h-full">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <span class="w-10 h-10 rounded bg-light-surface-container border border-light-outline-variant flex items-center justify-center font-headline text-title-md">${x.initials}</span>
+                ${x.badge ? `<span class="px-2.5 py-0.5 rounded-full ${x.badge === 'PARTNER' ? 'bg-partner-bg text-partner-text' : 'bg-verified-bg text-verified-text'} font-label text-label-sm">${x.badge}</span>` : ''}
+              </div>
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface">${x.name}</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">${x.sector} · ${x.city}, ${x.country}</p>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">${lang === 'fr' ? x.bioFr : x.bioEn}</p>
+            </div>
+            <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${x.opps} ${lang === 'fr' ? 'offres' : 'opportunities'}</span>
+              <button type="button" data-prof-idx="${idx}" class="prof-btn px-3.5 py-1.5 rounded border border-light-outline-variant hover:bg-light-surface-container font-label text-label-md text-light-on-surface">${I18N[lang]["comp.viewProfile"]}</button>
+            </footer>
+          </article>
+        `).join("");
+        grid.querySelectorAll(".prof-btn").forEach(b => b.addEventListener("click", () => {
+          const item = list[Number(b.getAttribute("data-prof-idx"))];
+          document.getElementById("prof-name").textContent = item.name;
+          document.getElementById("prof-meta").textContent = `${item.sector} · ${item.city}, ${item.country}`;
+          document.getElementById("prof-bio").textContent = lang === "fr" ? item.bioFr : item.bioEn;
+          document.getElementById("prof-opps").textContent = `${item.opps} ${lang === "fr" ? "offres ouvertes" : "open opportunities"}`;
+          document.getElementById("prof-offers-list").innerHTML = item.offers.map(o => `
+            <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-3">
+              <div>
+                <p class="font-label text-label-md text-light-on-surface">${lang === 'fr' ? o.titleFr : o.titleEn}</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant">${o.type} · ${lang === 'fr' ? o.durFr : o.durEn}</p>
+              </div>
+              <button type="button" class="prof-apply-btn px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container shrink-0">${I18N[lang]["btn.apply"]}</button>
+            </div>
+          `).join("");
+          document.querySelectorAll(".prof-apply-btn").forEach(ab => ab.addEventListener("click", () => {
+            document.getElementById("profile-modal").hidden = true;
+            showToast("toast.applied");
+          }));
+          document.getElementById("profile-modal").hidden = false;
+        }));
+      }
+
+      function renderAuth() {
+        const sb = document.getElementById("app-sidebar");
+        const tb = document.getElementById("sidebar-toggle-btn");
+        const va = document.getElementById("visitor-auth-actions");
+        const ua = document.getElementById("user-auth-actions");
+        if (!role || !SIDEBAR_MENUS[role]) { sb.hidden = true; tb.hidden = true; va.hidden = false; ua.hidden = true; return; }
+        const cfg = SIDEBAR_MENUS[role];
+        sb.hidden = false; tb.hidden = false; va.hidden = true; ua.hidden = false;
+        document.getElementById("auth-role-pill").textContent = cfg.title[lang];
+        document.getElementById("sidebar-role-heading").textContent = cfg.title[lang];
+        document.getElementById("sidebar-user-name").textContent = cfg.user.name;
+        document.getElementById("sidebar-user-sub").textContent = cfg.user.sub[lang];
+        document.getElementById("sidebar-links").innerHTML = cfg.links.map(i => `<a href="${i.href}" class="flex items-center gap-3 px-3 py-2 rounded font-label text-label-md ${i.active ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface-variant hover:bg-light-surface-container'}"><span class="material-symbols-outlined text-[19px] shrink-0">${i.icon}</span><span class="sidebar-label truncate">${i[lang]}</span></a>`).join("");
+      }
+
+      function applyLanguage(newLang) {
+        lang = newLang; store.set("st_lang", lang); document.documentElement.lang = lang;
+        document.querySelectorAll("[data-lang-btn]").forEach(b => {
+          const a = b.getAttribute("data-lang-btn") === lang;
+          b.className = a ? "px-2.5 py-1 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm" : "px-2.5 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant";
+        });
+        document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (I18N[lang][k]) el.textContent = I18N[lang][k]; });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { const k = el.getAttribute("data-i18n-placeholder"); if (I18N[lang][k]) el.setAttribute("placeholder", I18N[lang][k]); });
+        renderCompanies();
+        renderAuth();
+      }
+
+      function openAuthModal(mode) {
+        authMode = mode || "signup";
+        document.getElementById("auth-error").hidden = true;
+        document.getElementById("auth-modal-title").textContent = I18N[lang][authMode === "login" ? "auth.loginTitle" : "auth.signupTitle"];
+        document.getElementById("auth-submit-btn").textContent = I18N[lang][authMode === "login" ? "auth.submitLogin" : "auth.submitSignup"];
+        document.getElementById("auth-name-group").hidden = authMode === "login";
+        document.getElementById("tab-login").className = authMode === "login" ? "py-1.5 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm" : "py-1.5 rounded-sm font-label text-label-md text-light-on-surface-variant";
+        document.getElementById("tab-signup").className = authMode === "signup" ? "py-1.5 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm" : "py-1.5 rounded-sm font-label text-label-md text-light-on-surface-variant";
+        document.getElementById("auth-modal").hidden = false;
+      }
+
+      document.querySelectorAll("[data-lang-btn]").forEach(b => b.addEventListener("click", () => applyLanguage(b.getAttribute("data-lang-btn"))));
+      ["comp-search", "comp-country", "comp-industry", "comp-status"].forEach(id => document.getElementById(id).addEventListener("input", renderCompanies));
+      function reset() { document.getElementById("comp-search").value = ""; document.getElementById("comp-country").value = ""; document.getElementById("comp-industry").value = ""; document.getElementById("comp-status").value = ""; renderCompanies(); }
+      document.getElementById("comp-clear").addEventListener("click", reset);
+      document.getElementById("comp-empty-reset").addEventListener("click", reset);
+      document.getElementById("prof-close").addEventListener("click", () => { document.getElementById("profile-modal").hidden = true; });
+      document.querySelectorAll("[data-open-auth]").forEach(b => b.addEventListener("click", () => openAuthModal(b.getAttribute("data-open-auth"))));
+      document.getElementById("tab-login").addEventListener("click", () => openAuthModal("login"));
+      document.getElementById("tab-signup").addEventListener("click", () => openAuthModal("signup"));
+      document.getElementById("auth-close-btn").addEventListener("click", () => { document.getElementById("auth-modal").hidden = true; });
+      document.getElementById("auth-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("auth-email").value.trim();
+        const pw = document.getElementById("auth-password").value;
+        const name = document.getElementById("auth-name").value.trim();
+        const err = document.getElementById("auth-error");
+        if (authMode === "signup" && name.length < 2) { err.textContent = I18N[lang]["err.name"]; err.hidden = false; return; }
+        if (!email.includes("@") || !email.includes(".")) { err.textContent = I18N[lang]["err.email"]; err.hidden = false; return; }
+        if (pw.length < 6) { err.textContent = I18N[lang]["err.password"]; err.hidden = false; return; }
+        role = document.getElementById("auth-role").value;
+        store.set("st_role", role);
+        document.getElementById("auth-modal").hidden = true;
+        renderAuth();
+        showToast("toast.signedIn");
+      });
+      document.querySelectorAll("[data-demo-role]").forEach(b => b.addEventListener("click", () => { role = b.getAttribute("data-demo-role"); store.set("st_role", role); document.getElementById("auth-modal").hidden = true; renderAuth(); showToast("toast.signedIn"); }));
+      document.getElementById("logout-btn").addEventListener("click", () => { role = ""; store.del("st_role"); renderAuth(); showToast("toast.signedOut"); });
+
+      function toggleSidebar() {
+        const sb = document.getElementById("app-sidebar");
+        const bd = document.getElementById("sidebar-backdrop");
+        if (window.innerWidth < 1024) {
+          const isOpen = !bd.hidden;
+          bd.hidden = isOpen;
+          sb.classList.toggle("-translate-x-full", isOpen);
+        } else {
+          sidebarCollapsed = !sidebarCollapsed;
+          sb.classList.toggle("w-64", !sidebarCollapsed);
+          sb.classList.toggle("w-[72px]", sidebarCollapsed);
+          sb.querySelectorAll(".sidebar-label").forEach(el => el.classList.toggle("hidden", sidebarCollapsed));
+        }
+      }
+      document.getElementById("sidebar-toggle-btn").addEventListener("click", toggleSidebar);
+      document.getElementById("sidebar-collapse-desktop").addEventListener("click", toggleSidebar);
+      document.getElementById("sidebar-backdrop").addEventListener("click", toggleSidebar);
+
+      applyLanguage(lang);
+    })();
+  </script>
+
+
+</body></html>

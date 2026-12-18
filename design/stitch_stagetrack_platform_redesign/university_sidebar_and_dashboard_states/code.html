@@ -1,0 +1,419 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StageTrack — University Sidebar &amp; Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'hero-bg': '#181715',
+        'on-hero': '#FFFFFF',
+        'on-hero-muted': '#AEABA7',
+        'hero-surface': '#262421',
+        'hero-border': '#383531',
+        'partner-bg': '#FFEDE5',
+        'partner-text': '#763300',
+        'verified-bg': '#E6F4F2',
+        'verified-text': '#00504A',
+        'light-primary': '#181715',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2E2C29',
+        'light-on-primary-container': '#F5F0EC',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#00504A',
+        'light-tertiary': '#9B4500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#532200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E2DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F6',
+        'light-surface-container': '#F3F0EB',
+        'light-surface-container-high': '#EAE6DF',
+        'light-surface-container-highest': '#E2DDD5',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#E7E2D8',
+        'light-on-surface-variant': '#5C5852',
+        'light-outline': '#7A776F',
+        'light-outline-variant': '#E2DDD5',
+        'light-inverse-surface': '#181715',
+        'light-inverse-on-surface': '#FAF9F6',
+        'light-inverse-primary': '#CAC6C2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .sidebar-panel { transition: width 220ms cubic-bezier(0.2, 0, 0, 1), transform 220ms cubic-bezier(0.2, 0, 0, 1); }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button id="sidebar-toggle-btn" type="button" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+        <a href="../home/StageTrackHome.html" class="flex items-center gap-2.5 rounded">
+          <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md">S</span>
+          <span class="hidden sm:inline font-headline text-headline-sm text-light-on-surface tracking-tight">StageTrack</span>
+        </a>
+      </div>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-1">
+        <a href="../home/StageTrackHome.html" data-i18n="nav.home" class="px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg">Home</a>
+        <a href="../opportunities/StageTrackOpportunities.html" data-i18n="nav.opportunities" class="px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg">Opportunities</a>
+        <a href="../companies/StageTrackCompanies.html" data-i18n="nav.companies" class="px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg">Companies</a>
+        <a href="../about/StageTrackAbout.html" data-i18n="nav.about" class="px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container font-label text-label-lg">About</a>
+      </nav>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <div role="group" aria-label="Language selector" class="inline-flex items-center rounded border border-light-outline-variant bg-light-surface-container p-0.5">
+          <button type="button" data-lang-btn="en" class="px-2 sm:px-2.5 py-1 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm">EN</button>
+          <button type="button" data-lang-btn="fr" class="px-2 sm:px-2.5 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant">FR</button>
+        </div>
+        <button type="button" aria-label="Notifications" class="hidden sm:inline-flex relative items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface text-light-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-secondary"></span>
+        </button>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-partner-bg text-partner-text font-label text-label-md" data-i18n="role.pill">University</span>
+        <a href="../auth-login/AuthenticationLogin.html" data-i18n="nav.logout" class="px-2.5 sm:px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant font-label text-label-sm sm:text-label-md whitespace-nowrap">Log out</a>
+      </div>
+    </div>
+
+    <div class="md:hidden border-t border-light-outline-variant px-4 py-2 flex items-center gap-2 overflow-x-auto bg-light-surface">
+      <a href="../home/StageTrackHome.html" data-i18n="nav.home" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md whitespace-nowrap">Home</a>
+      <a href="../opportunities/StageTrackOpportunities.html" data-i18n="nav.opportunities" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md whitespace-nowrap">Opportunities</a>
+      <a href="../companies/StageTrackCompanies.html" data-i18n="nav.companies" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md whitespace-nowrap">Companies</a>
+      <a href="../about/StageTrackAbout.html" data-i18n="nav.about" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md whitespace-nowrap">About</a>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-[1024px] relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- EXPANDED / COLLAPSIBLE UNIVERSITY SIDEBAR -->
+    <aside id="app-sidebar" aria-label="University sidebar" class="sidebar-panel fixed lg:sticky top-16 left-0 z-30 min-h-[1024px] w-64 bg-light-surface border-r border-light-outline-variant flex flex-col justify-between shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-3 flex flex-col gap-4">
+        <div class="flex items-center justify-between px-2 pt-1">
+          <span class="sidebar-label font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant" data-i18n="sb.heading">UNIVERSITY WORKSPACE</span>
+          <button id="sidebar-collapse-desktop" type="button" aria-label="Collapse sidebar" class="inline-flex items-center justify-center w-7 h-7 rounded hover:bg-light-surface-container text-light-on-surface-variant">
+            <span id="collapse-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="University navigation">
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">account_balance</span>
+            <span class="sidebar-label" data-i18n="sb.dashboard">Institution Dashboard</span>
+          </a>
+          <a href="../opportunities/StageTrackOpportunities.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">recommend</span>
+            <span class="sidebar-label" data-i18n="sb.recommended">Recommended Offers</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">school</span>
+            <span class="sidebar-label" data-i18n="sb.placements">Student Placements</span>
+          </a>
+          <a href="../companies/StageTrackCompanies.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">handshake</span>
+            <span class="sidebar-label" data-i18n="sb.partners">Partner Companies</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">shield_lock</span>
+            <span class="sidebar-label" data-i18n="sb.privacy">Consent &amp; Privacy</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+            <span class="sidebar-label" data-i18n="sb.settings">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-light-outline-variant">
+        <div class="sidebar-label px-2 py-2 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <p class="font-label text-label-md text-light-on-surface">ESI Algiers</p>
+          <p class="font-body text-body-sm text-partner-text" data-i18n="sb.userSub">Career Center · Verified</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 min-w-0 p-6 lg:p-8 flex flex-col gap-6 max-w-6xl">
+      <section class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant" data-i18n="state.eyebrow">ROLE-BASED SIDEBAR STATE</p>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-i18n="page.title">University Career Center &amp; Placements</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-expand" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md" data-i18n="state.expanded">Expanded sidebar</button>
+          <button type="button" id="btn-collapse" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md" data-i18n="state.collapsed">Collapsed sidebar</button>
+          <button type="button" id="btn-empty" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md" data-i18n="state.empty">Empty states</button>
+          <button type="button" id="btn-populated" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md" data-i18n="state.populated">Sample data</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-light-surface border border-light-outline-variant rounded-md p-5">
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="metric.placed">Placed students (2025–2026)</p>
+          <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">312</p>
+          <p class="font-body text-body-sm text-verified-text mt-1" data-i18n="metric.placedSub">94% placement rate</p>
+        </div>
+        <div class="bg-light-surface border border-light-outline-variant rounded-md p-5">
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="metric.rec">Recommended offers</p>
+          <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">28</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant mt-1" data-i18n="metric.recSub">19 PFE · 9 Internships</p>
+        </div>
+        <div class="bg-light-surface border border-light-outline-variant rounded-md p-5">
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="metric.privacy">Consent-verified records</p>
+          <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">100%</p>
+          <p class="font-body text-body-sm text-light-secondary mt-1" data-i18n="metric.privacySub">Anonymized public stats</p>
+        </div>
+      </section>
+
+      <!-- Recommended Opportunities List -->
+      <section class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="p-5 border-b border-light-outline-variant flex items-center justify-between gap-4">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-i18n="recList.title">Recommended Opportunities</h2>
+          <a href="../opportunities/StageTrackOpportunities.html" class="font-label text-label-md text-light-secondary hover:underline" data-i18n="recList.browse">Browse all offers</a>
+        </div>
+        <div class="list-populated divide-y divide-light-outline-variant" hidden>
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">PFE: Route Optimization &amp; ETA Modeling — Yassir</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Algiers · On-site · <span class="font-mono text-mono-sm tabular-nums">Deadline 15 Jan</span></p>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-partner-bg text-partner-text font-label text-label-sm w-fit" data-i18n="recList.badge">Endorsed</span>
+          </div>
+        </div>
+        <div class="list-empty py-8 px-6 flex flex-col items-center text-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-light-surface-container flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">recommend</span>
+          </div>
+          <h3 class="font-headline text-headline-sm font-semibold text-light-on-surface" data-i18n="empty.rec.title">No recommended opportunities</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-md" data-i18n="empty.rec.desc">Endorse verified internships and PFE topics for your students.</p>
+          <a href="../opportunities/StageTrackOpportunities.html" class="mt-1 inline-flex items-center justify-center w-full sm:w-auto px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change" data-i18n="empty.rec.cta">Browse opportunities</a>
+        </div>
+      </section>
+
+      <!-- Placement Experiences List -->
+      <section class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="p-5 border-b border-light-outline-variant flex items-center justify-between gap-4">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-i18n="table.title">Completed Placements &amp; PFE Consent Queue</h2>
+          <span class="px-2.5 py-1 rounded-full bg-verified-bg text-verified-text font-label text-label-sm" data-i18n="privacy.badge">Privacy Protected</span>
+        </div>
+        <div class="list-populated divide-y divide-light-outline-variant" hidden>
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">PFE: Distributed Systems — Yassir (Anonymized Cohort #41)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="rec1.sub">Completed · Aggregated outcome published with student consent</p>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-verified-bg text-verified-text font-label text-label-sm w-fit" data-i18n="status.consented">Consent verified</span>
+          </div>
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">Summer Internship: Cloud Security — Ooredoo Algeria</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="rec2.sub">Completed · Personal details withheld per student preference</p>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm w-fit" data-i18n="status.anon">Stats only</span>
+          </div>
+        </div>
+        <div class="list-empty py-8 px-6 flex flex-col items-center text-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-light-surface-container flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">school</span>
+          </div>
+          <h3 class="font-headline text-headline-sm font-semibold text-light-on-surface" data-i18n="empty.place.title">No placement experiences recorded</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-md" data-i18n="empty.place.desc">Aggregated internship and PFE outcomes with student consent will appear here.</p>
+          <a href="../opportunities/StageTrackOpportunities.html#institutions" class="mt-1 inline-flex items-center justify-center w-full sm:w-auto px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change" data-i18n="empty.place.cta">Review consent settings</a>
+        </div>
+      </section>
+
+      <!-- Partner Companies List -->
+      <section class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="p-5 border-b border-light-outline-variant flex items-center justify-between gap-4">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-i18n="partners.title">Partner Companies</h2>
+          <a href="../companies/StageTrackCompanies.html" class="font-label text-label-md text-light-secondary hover:underline" data-i18n="partners.directory">View directory</a>
+        </div>
+        <div class="list-populated divide-y divide-light-outline-variant" hidden>
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">Yassir — Algiers</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="partners.sampleSub">Active placement agreement · 2025–2026 academic cycle</p>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-partner-bg text-partner-text font-label text-label-sm w-fit" data-i18n="partners.badge">University Partner</span>
+          </div>
+        </div>
+        <div class="list-empty py-8 px-6 flex flex-col items-center text-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-light-surface-container flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">handshake</span>
+          </div>
+          <h3 class="font-headline text-headline-sm font-semibold text-light-on-surface" data-i18n="empty.partners.title">No partner companies yet</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-md" data-i18n="empty.partners.desc">Connect with verified employers to formalize university placement agreements.</p>
+          <a href="../companies/StageTrackCompanies.html" class="mt-1 inline-flex items-center justify-center w-full sm:w-auto px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change" data-i18n="empty.partners.cta">Invite partner companies</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      const I18N = {
+        en: {
+          "nav.home": "Home", "nav.opportunities": "Opportunities", "nav.companies": "Companies", "nav.about": "About", "nav.logout": "Log out",
+          "role.pill": "University", "sb.heading": "UNIVERSITY WORKSPACE", "sb.dashboard": "Institution Dashboard", "sb.recommended": "Recommended Offers",
+          "sb.placements": "Student Placements", "sb.partners": "Partner Companies", "sb.privacy": "Consent & Privacy", "sb.settings": "Settings",
+          "sb.userSub": "Career Center · Verified", "state.eyebrow": "ROLE-BASED SIDEBAR STATE", "page.title": "University Career Center & Placements",
+          "state.expanded": "Expanded sidebar", "state.collapsed": "Collapsed sidebar", "state.empty": "Empty states", "state.populated": "Sample data",
+          "metric.placed": "Placed students (2025–2026)", "metric.placedSub": "94% placement rate",
+          "metric.rec": "Recommended offers", "metric.recSub": "19 PFE · 9 Internships",
+          "metric.privacy": "Consent-verified records", "metric.privacySub": "Anonymized public stats",
+          "recList.title": "Recommended Opportunities", "recList.browse": "Browse all offers", "recList.badge": "Endorsed",
+          "table.title": "Completed Placements & PFE Consent Queue", "privacy.badge": "Privacy Protected",
+          "rec1.sub": "Completed · Aggregated outcome published with student consent", "rec2.sub": "Completed · Personal details withheld per student preference",
+          "status.consented": "Consent verified", "status.anon": "Stats only",
+          "partners.title": "Partner Companies", "partners.directory": "View directory",
+          "partners.sampleSub": "Active placement agreement · 2025–2026 academic cycle", "partners.badge": "University Partner",
+          "empty.rec.title": "No recommended opportunities", "empty.rec.desc": "Endorse verified internships and PFE topics for your students.", "empty.rec.cta": "Browse opportunities",
+          "empty.place.title": "No placement experiences recorded", "empty.place.desc": "Aggregated internship and PFE outcomes with student consent will appear here.", "empty.place.cta": "Review consent settings",
+          "empty.partners.title": "No partner companies yet", "empty.partners.desc": "Connect with verified employers to formalize university placement agreements.", "empty.partners.cta": "Invite partner companies"
+        },
+        fr: {
+          "nav.home": "Accueil", "nav.opportunities": "Opportunités", "nav.companies": "Entreprises", "nav.about": "À propos", "nav.logout": "Déconnexion",
+          "role.pill": "Université", "sb.heading": "ESPACE UNIVERSITÉ", "sb.dashboard": "Tableau de bord", "sb.recommended": "Offres recommandées",
+          "sb.placements": "Stages & PFE étudiants", "sb.partners": "Entreprises partenaires", "sb.privacy": "Consentement & Confidentialité", "sb.settings": "Paramètres",
+          "sb.userSub": "Centre de carrières · Vérifié", "state.eyebrow": "BARRE LATÉRALE PAR RÔLE", "page.title": "Centre de Carrières & Stages Universitaires",
+          "state.expanded": "Barre étendue", "state.collapsed": "Barre réduite", "state.empty": "États vides", "state.populated": "Données exemples",
+          "metric.placed": "Étudiants placés (2025–2026)", "metric.placedSub": "94% de taux de placement",
+          "metric.rec": "Offres recommandées", "metric.recSub": "19 PFE · 9 Stages",
+          "metric.privacy": "Dossiers avec consentement", "metric.privacySub": "Statistiques publiques anonymisées",
+          "recList.title": "Offres recommandées", "recList.browse": "Voir toutes les offres", "recList.badge": "Recommandée",
+          "table.title": "Stages complétés & File de consentement PFE", "privacy.badge": "Confidentialité protégée",
+          "rec1.sub": "Complété · Résultat agrégé publié avec accord étudiant", "rec2.sub": "Complété · Données personnelles masquées selon le choix",
+          "status.consented": "Consentement vérifié", "status.anon": "Stats uniquement",
+          "partners.title": "Entreprises partenaires", "partners.directory": "Voir l'annuaire",
+          "partners.sampleSub": "Convention active · Cycle académique 2025–2026", "partners.badge": "Partenaire universitaire",
+          "empty.rec.title": "Aucune offre recommandée", "empty.rec.desc": "Recommandez des stages et sujets de PFE vérifiés à vos étudiants.", "empty.rec.cta": "Parcourir les offres",
+          "empty.place.title": "Aucune expérience de stage enregistrée", "empty.place.desc": "Les bilans de stages et PFE agrégés avec accord étudiant apparaîtront ici.", "empty.place.cta": "Vérifier les consentements",
+          "empty.partners.title": "Aucune entreprise partenaire", "empty.partners.desc": "Collaborez avec des employeurs vérifiés pour établir des conventions.", "empty.partners.cta": "Inviter des entreprises"
+        }
+      };
+      const store = { get(k, f) { try { return localStorage.getItem(k) || f; } catch { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+      let lang = store.get("st_lang", "en");
+      let collapsed = false;
+      let emptyMode = true;
+
+      function applyLanguage(l) {
+        lang = l; store.set("st_lang", l); document.documentElement.lang = l;
+        document.querySelectorAll("[data-lang-btn]").forEach(b => {
+          const a = b.getAttribute("data-lang-btn") === l;
+          b.className = a ? "px-2.5 py-1 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm" : "px-2.5 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant";
+        });
+        document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (I18N[l][k]) el.textContent = I18N[l][k]; });
+      }
+      function setCollapsed(next) {
+        collapsed = next;
+        const sb = document.getElementById("app-sidebar");
+        sb.classList.toggle("w-64", !collapsed);
+        sb.classList.toggle("w-[72px]", collapsed);
+        sb.querySelectorAll(".sidebar-label").forEach(el => { el.hidden = collapsed; });
+        document.getElementById("collapse-icon").textContent = collapsed ? "chevron_right" : "chevron_left";
+        document.getElementById("btn-expand").className = !collapsed ? "px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md" : "px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md";
+        document.getElementById("btn-collapse").className = collapsed ? "px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md" : "px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md";
+      }
+      function setEmptyMode(next) {
+        emptyMode = next;
+        document.querySelectorAll(".list-empty").forEach(el => { el.hidden = !emptyMode; });
+        document.querySelectorAll(".list-populated").forEach(el => { el.hidden = emptyMode; });
+        document.getElementById("btn-empty").className = emptyMode ? "px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md" : "px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md";
+        document.getElementById("btn-populated").className = !emptyMode ? "px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md" : "px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md";
+      }
+      document.querySelectorAll("[data-lang-btn]").forEach(b => b.addEventListener("click", () => applyLanguage(b.getAttribute("data-lang-btn"))));
+      document.getElementById("sidebar-collapse-desktop").addEventListener("click", () => setCollapsed(!collapsed));
+      document.getElementById("sidebar-toggle-btn").addEventListener("click", () => setCollapsed(!collapsed));
+      document.getElementById("btn-expand").addEventListener("click", () => setCollapsed(false));
+      document.getElementById("btn-collapse").addEventListener("click", () => setCollapsed(true));
+      document.getElementById("btn-empty").addEventListener("click", () => setEmptyMode(true));
+      document.getElementById("btn-populated").addEventListener("click", () => setEmptyMode(false));
+      applyLanguage(lang);
+      setEmptyMode(true);
+    })();
+  </script>
+
+
+</body></html>

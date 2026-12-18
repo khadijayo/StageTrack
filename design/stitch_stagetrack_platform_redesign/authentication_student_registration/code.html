@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StageTrack — Student Registration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'hero-bg': '#181715',
+        'on-hero': '#FFFFFF',
+        'on-hero-muted': '#AEABA7',
+        'hero-surface': '#262421',
+        'hero-border': '#383531',
+        'partner-bg': '#FFEDE5',
+        'partner-text': '#763300',
+        'verified-bg': '#E6F4F2',
+        'verified-text': '#00504A',
+        'light-primary': '#181715',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2E2C29',
+        'light-on-primary-container': '#F5F0EC',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#00504A',
+        'light-tertiary': '#9B4500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#532200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E2DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F6',
+        'light-surface-container': '#F3F0EB',
+        'light-surface-container-high': '#EAE6DF',
+        'light-surface-container-highest': '#E2DDD5',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#E7E2D8',
+        'light-on-surface-variant': '#5C5852',
+        'light-outline': '#7A776F',
+        'light-outline-variant': '#E2DDD5',
+        'light-inverse-surface': '#181715',
+        'light-inverse-on-surface': '#FAF9F6',
+        'light-inverse-primary': '#CAC6C2',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <header class="bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="../home/StageTrackHome.html" class="flex items-center gap-2.5 rounded">
+        <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md">S</span>
+        <span class="font-headline text-headline-sm text-light-on-surface tracking-tight">StageTrack</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <div role="group" aria-label="Language selector" class="inline-flex items-center rounded border border-light-outline-variant bg-light-surface-container p-0.5">
+          <button type="button" data-lang-btn="en" class="px-2.5 py-1 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm">EN</button>
+          <button type="button" data-lang-btn="fr" class="px-2.5 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant">FR</button>
+        </div>
+        <a href="../auth-login/AuthenticationLogin.html" class="px-3.5 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md hover:bg-light-surface-container" data-i18n="nav.login">Log in</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-verified-bg text-verified-text font-label text-label-sm uppercase" data-i18n="stu.roleBadge">ACCOUNT ROLE: STUDENT</span>
+            <h1 class="font-headline text-headline-md text-light-on-surface mt-2" data-i18n="stu.title">Join StageTrack as a student</h1>
+          </div>
+        </div>
+
+        <form id="stu-form" novalidate class="flex flex-col gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label for="stu-name" class="font-label text-label-md text-light-on-surface" data-i18n="stu.name">Full name</label>
+              <input id="stu-name" type="text" value="Yasmine Benali" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="stu-univ" class="font-label text-label-md text-light-on-surface" data-i18n="stu.univ">University / School</label>
+              <input id="stu-univ" type="text" value="ESI Algiers" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label for="stu-degree" class="font-label text-label-md text-light-on-surface" data-i18n="stu.degree">Degree level</label>
+              <select id="stu-degree" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+                <option value="Master">Master&#39;s / Engineering</option>
+                <option value="Bachelor">Bachelor&#39;s (Licence)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="stu-email" class="font-label text-label-md text-light-on-surface" data-i18n="auth.emailLabel">Email address</label>
+              <input id="stu-email" type="email" value="yasmine.benali@esi.dz" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="stu-pw" class="font-label text-label-md text-light-on-surface" data-i18n="auth.passwordLabel">Password</label>
+            <div class="relative flex items-center">
+              <input id="stu-pw" type="password" value="student2026" class="w-full pr-10 pl-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+              <button type="button" id="toggle-pw" aria-label="Toggle password visibility" class="absolute right-2.5 text-light-on-surface-variant">
+                <span id="pw-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="stu-error" hidden role="alert" class="px-3 py-2.5 rounded bg-light-error-container text-light-on-error-container font-body text-body-sm"></div>
+          <div id="stu-success" hidden role="status" class="px-3 py-2.5 rounded bg-verified-bg text-verified-text font-body text-body-sm" data-i18n="stu.success">Student account created. Your Student sidebar is now ready.</div>
+
+          <button type="submit" id="stu-submit" class="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container" data-i18n="stu.submit">Create student account</button>
+        </form>
+      </section>
+
+      <aside class="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
+        <p class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant" data-i18n="states.inspector">INTERACTIVE FORM STATES</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-sim="default" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container font-label text-label-md" data-i18n="states.default">Default</button>
+          <button type="button" data-sim="error" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface font-label text-label-md" data-i18n="states.error">Error state</button>
+          <button type="button" data-sim="loading" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface font-label text-label-md" data-i18n="states.loading">Loading state</button>
+          <button type="button" data-sim="success" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface font-label text-label-md" data-i18n="states.success">Success state</button>
+        </div>
+        <div class="pt-3 border-t border-light-outline-variant flex flex-col gap-2">
+          <p class="font-label text-label-md text-light-on-surface" data-i18n="stu.benefitsTitle">Included with Student role</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="stu.benefitsDesc">Automatic eligibility matching, saved opportunities, application status tracking, and university-recommended offers.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      const I18N = {
+        en: {
+          "nav.login": "Log in", "stu.roleBadge": "ACCOUNT ROLE: STUDENT", "stu.title": "Join StageTrack as a student",
+          "stu.name": "Full name", "stu.univ": "University / School", "stu.degree": "Degree level",
+          "auth.emailLabel": "Email address", "auth.passwordLabel": "Password",
+          "stu.submit": "Create student account", "stu.success": "Student account created. Your Student sidebar is now ready.",
+          "states.inspector": "INTERACTIVE FORM STATES", "states.default": "Default", "states.error": "Error state", "states.loading": "Loading state", "states.success": "Success state",
+          "stu.benefitsTitle": "Included with Student role", "stu.benefitsDesc": "Automatic eligibility matching, saved opportunities, application status tracking, and university-recommended offers.",
+          "err.validation": "Please enter a valid student name, email, and 6+ character password.", "loading.label": "Creating account..."
+        },
+        fr: {
+          "nav.login": "Connexion", "stu.roleBadge": "RÔLE DU COMPTE : ÉTUDIANT", "stu.title": "Rejoindre StageTrack en tant qu'étudiant",
+          "stu.name": "Nom complet", "stu.univ": "Université / École", "stu.degree": "Niveau d'études",
+          "auth.emailLabel": "Adresse e-mail", "auth.passwordLabel": "Mot de passe",
+          "stu.submit": "Créer un compte étudiant", "stu.success": "Compte étudiant créé. Votre espace Étudiant est prêt.",
+          "states.inspector": "ÉTATS DU FORMULAIRE", "states.default": "Par défaut", "states.error": "État d'erreur", "states.loading": "Chargement", "states.success": "Succès",
+          "stu.benefitsTitle": "Inclus avec le rôle Étudiant", "stu.benefitsDesc": "Vérification automatique d'éligibilité, offres enregistrées, suivi des candidatures et recommandations universitaires.",
+          "err.validation": "Veuillez saisir un nom, un e-mail valide et un mot de passe d'au moins 6 caractères.", "loading.label": "Création du compte..."
+        }
+      };
+      const store = { get(k, f) { try { return localStorage.getItem(k) || f; } catch { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+      let lang = store.get("st_lang", "en");
+      function applyLanguage(newLang) {
+        lang = newLang; store.set("st_lang", lang); document.documentElement.lang = lang;
+        document.querySelectorAll("[data-lang-btn]").forEach(b => {
+          const a = b.getAttribute("data-lang-btn") === lang;
+          b.className = a ? "px-2.5 py-1 rounded-sm font-label text-label-md bg-light-surface text-light-on-surface shadow-sm" : "px-2.5 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant";
+        });
+        document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (I18N[lang][k]) el.textContent = I18N[lang][k]; });
+      }
+      document.querySelectorAll("[data-lang-btn]").forEach(b => b.addEventListener("click", () => applyLanguage(b.getAttribute("data-lang-btn"))));
+      document.getElementById("toggle-pw").addEventListener("click", () => {
+        const inp = document.getElementById("stu-pw");
+        const isPw = inp.type === "password";
+        inp.type = isPw ? "text" : "password";
+        document.getElementById("pw-icon").textContent = isPw ? "visibility_off" : "visibility";
+      });
+      document.querySelectorAll("[data-sim]").forEach(b => b.addEventListener("click", () => {
+        const s = b.getAttribute("data-sim");
+        const err = document.getElementById("stu-error");
+        const ok = document.getElementById("stu-success");
+        const btn = document.getElementById("stu-submit");
+        err.hidden = true; ok.hidden = true; btn.disabled = false; btn.textContent = I18N[lang]["stu.submit"];
+        if (s === "error") { err.textContent = I18N[lang]["err.validation"]; err.hidden = false; }
+        if (s === "loading") { btn.disabled = true; btn.textContent = I18N[lang]["loading.label"]; }
+        if (s === "success") { ok.hidden = false; }
+      }));
+      document.getElementById("stu-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const err = document.getElementById("stu-error");
+        const ok = document.getElementById("stu-success");
+        err.hidden = true; ok.hidden = true;
+        if (document.getElementById("stu-name").value.trim().length < 2 || !document.getElementById("stu-email").value.includes("@") || document.getElementById("stu-pw").value.length < 6) {
+          err.textContent = I18N[lang]["err.validation"]; err.hidden = false; return;
+        }
+        store.set("st_role", "student");
+        ok.hidden = false;
+      });
+      applyLanguage(lang);
+    })();
+  </script>
+
+
+</body></html>
