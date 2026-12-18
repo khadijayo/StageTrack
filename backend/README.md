@@ -32,13 +32,24 @@ The custom user model must remain configured before creating its first migration
 
 ## Verify locally
 
-The linked PostgreSQL account can apply application migrations but does not have permission to create a separate test database. Run automated tests against an isolated in-memory SQLite database instead:
+Fast SQLite test suite:
 
 ```powershell
 python manage.py test --settings=config.test_settings
 python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
+
+PostgreSQL integration tests use a separate loopback-only settings module and Django's managed test database (`test_stagetrack_test`). The test role must have PostgreSQL `CREATEDB` permission. Credentials are read from `STAGETRACK_TEST_DB_USER`, `STAGETRACK_TEST_DB_PASSWORD`, `STAGETRACK_TEST_DB_HOST`, and `STAGETRACK_TEST_DB_PORT`, falling back to the local `DB_*` variables. Do not point these settings at Render or a production host.
+
+```powershell
+$env:STAGETRACK_TEST_DB_HOST = "127.0.0.1"
+python manage.py check --settings=config.postgres_test_settings
+python manage.py makemigrations --check --dry-run --settings=config.postgres_test_settings
+python manage.py test --settings=config.postgres_test_settings
+```
+
+The dedicated `STAGETRACK_TEST_DB_*` credentials should be set in the shell or `.env` when using a test-only PostgreSQL role. If omitted, the integration-test settings fall back to local `DB_*` credentials; the fallback role must also have `CREATEDB`.
 
 The API schema is available at `/api/schema/`, with Swagger UI at `/api/docs/`.
 

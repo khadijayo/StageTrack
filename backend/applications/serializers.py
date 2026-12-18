@@ -81,7 +81,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         fields = ("id", "student_name", "opportunity", "opportunity_title", "submitted_at", "cover_letter", "submitted_cv", "documents", "status", "updated_at")
         read_only_fields = fields
 
-    def get_student_name(self, obj):
+    def get_student_name(self, obj) -> str:
         return obj.student.user.get_full_name()
 
 

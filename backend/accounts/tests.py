@@ -38,3 +38,23 @@ class RegistrationAndAuthenticationTests(APITestCase):
         token_response = self.client.post(reverse("token-obtain-pair"), {"email": "amel@example.com", "password": self.password}, format="json")
         self.assertEqual(token_response.status_code, status.HTTP_200_OK)
         self.assertIn("access", token_response.data)
+
+    def test_password_change_requires_current_password_and_updates_login(self):
+        user = User.objects.create_user(email="change@example.com", password=self.password, role=User.Role.STUDENT)
+        self.client.force_authenticate(user=user)
+        url = reverse("password-change")
+        self.assertEqual(self.client.post(url, {"current_password": "wrong", "new_password": "NewSecurePassword2026!"}, format="json").status_code, status.HTTP_400_BAD_REQUEST)
+        response = self.client.post(url, {"current_password": self.password, "new_password": "NewSecurePassword2026!"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.client.force_authenticate(user=None)
+        login = self.client.post(reverse("token-obtain-pair"), {"email": user.email, "password": "NewSecurePassword2026!"}, format="json")
+        self.assertEqual(login.status_code, status.HTTP_200_OK)
+
+    def test_logout_blacklists_refresh_token(self):
+        user = User.objects.create_user(email="logout@example.com", password=self.password, role=User.Role.STUDENT)
+        self.client.force_authenticate(user=user)
+        token = self.client.post(reverse("token-obtain-pair"), {"email": user.email, "password": self.password}, format="json").data["refresh"]
+        response = self.client.post(reverse("logout"), {"refresh": token}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        refresh = self.client.post(reverse("token-refresh"), {"refresh": token}, format="json")
+        self.assertEqual(refresh.status_code, status.HTTP_401_UNAUTHORIZED)
