@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
+const API_BASE = (
+  import.meta.env.DEV ? '/api/v1' : import.meta.env.VITE_API_BASE_URL || '/api/v1'
+).replace(/\/$/, '')
 
 const ACCESS_KEY = 'st_access_token'
 const REFRESH_KEY = 'st_refresh_token'
