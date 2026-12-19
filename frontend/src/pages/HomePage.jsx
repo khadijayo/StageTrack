@@ -150,8 +150,8 @@ export default function HomePage() {
 
           <div className="lg:col-span-6 min-h-[360px] lg:min-h-full relative overflow-hidden">
             <img
-              src="/real-hero.jpg"
-              alt="Étudiants collaborant sur un projet professionnel"
+              src="/collaboration-hero.png"
+              alt="Students collaborating around a laptop at DZ-StageTrack"
               className="absolute inset-0 w-full h-full object-cover object-center"
               fetchPriority="high"
             />
