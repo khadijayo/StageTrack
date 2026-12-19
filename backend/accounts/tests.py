@@ -20,6 +20,26 @@ class RegistrationAndAuthenticationTests(APITestCase):
         self.assertEqual(user.role, User.Role.STUDENT)
         self.assertEqual(user.student_profile.country, self.country)
 
+    def test_student_registration_saves_custom_academic_details(self):
+        response = self.client.post(
+            reverse("register-student"),
+            self.registration_data(
+                country_name="Tunisie",
+                city="Sfax",
+                university_name="Institut Supérieur d'Informatique",
+                degree_level_name="Master 2",
+                specialty_name="Intelligence artificielle",
+            ),
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        profile = User.objects.get(email="student@example.com").student_profile
+        self.assertEqual(profile.university_name, "Institut Supérieur d'Informatique")
+        self.assertEqual(profile.degree_level_name, "Master 2")
+        self.assertEqual(profile.specialty_name, "Intelligence artificielle")
+        self.assertEqual(profile.country_name, "Tunisie")
+        self.assertEqual(profile.city, "Sfax")
+
     def test_company_registration_creates_company_profile(self):
         response = self.client.post(reverse("register-company"), self.registration_data(name="Northstar", country=self.country.pk), format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)

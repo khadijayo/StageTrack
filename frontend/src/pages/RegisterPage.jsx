@@ -59,10 +59,11 @@ export default function RegisterPage() {
           first_name: firstName,
           last_name: lastName,
           city,
-          country: country ? Number(country) : null,
-          university: university ? Number(university) : null,
-          degree_level: degreeLevel ? Number(degreeLevel) : null,
-          specialty: specialty ? Number(specialty) : null,
+          country: countries.find((c) => c.name.toLowerCase() === country.trim().toLowerCase())?.id || null,
+          country_name: country,
+          university_name: university,
+          degree_level_name: degreeLevel,
+          specialty_name: specialty,
         }
       } else {
         payload = {
@@ -71,7 +72,7 @@ export default function RegisterPage() {
           first_name: firstName,
           last_name: lastName,
           name: orgName,
-          country: Number(country),
+          country: countries.find((c) => c.name.toLowerCase() === country.trim().toLowerCase())?.id,
           city,
           website,
           contact_phone: contactPhone,
@@ -233,19 +234,37 @@ export default function RegisterPage() {
                 <label className="font-label text-label-md text-light-on-surface">
                   {t('auth.country')}
                 </label>
-                <select
-                  required={role !== 'STUDENT'}
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
-                >
-                  <option value="">{t('filters.anyCountry')}</option>
-                  {countries.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                {role === 'STUDENT' ? (
+                  <>
+                    <input
+                      type="text"
+                      list="registration-countries"
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      placeholder={lang === 'fr' ? 'Saisir votre pays' : 'Enter your country'}
+                      className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                    />
+                    <datalist id="registration-countries">
+                      {countries.map((c) => (
+                        <option key={c.id} value={c.name} />
+                      ))}
+                    </datalist>
+                  </>
+                ) : (
+                  <select
+                    required
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                  >
+                    <option value="">{t('filters.anyCountry')}</option>
+                    {countries.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
               <div className="flex flex-col gap-1.5">
                 <label className="font-label text-label-md text-light-on-surface">
@@ -255,6 +274,7 @@ export default function RegisterPage() {
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
+                  placeholder={lang === 'fr' ? 'Saisir votre ville' : 'Enter your city'}
                   className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
                 />
               </div>
@@ -266,52 +286,55 @@ export default function RegisterPage() {
                   <label className="font-label text-label-sm text-light-on-surface">
                     {t('auth.university')}
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    list="registration-universities"
                     value={university}
                     onChange={(e) => setUniversity(e.target.value)}
+                    placeholder={lang === 'fr' ? 'Saisir votre université' : 'Enter your university'}
                     className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-sm"
-                  >
-                    <option value="">—</option>
+                  />
+                  <datalist id="registration-universities">
                     {universities.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.name}
-                      </option>
+                      <option key={u.id} value={u.name} />
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="font-label text-label-sm text-light-on-surface">
                     {t('auth.degree')}
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    list="registration-degrees"
                     value={degreeLevel}
                     onChange={(e) => setDegreeLevel(e.target.value)}
+                    placeholder={lang === 'fr' ? 'Saisir votre niveau' : 'Enter your degree level'}
                     className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-sm"
-                  >
-                    <option value="">—</option>
+                  />
+                  <datalist id="registration-degrees">
                     {degrees.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
+                      <option key={d.id} value={d.name} />
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="font-label text-label-sm text-light-on-surface">
                     {t('auth.specialty')}
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    list="registration-specialties"
                     value={specialty}
                     onChange={(e) => setSpecialty(e.target.value)}
+                    placeholder={lang === 'fr' ? 'Saisir votre spécialité' : 'Enter your specialty'}
                     className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-sm"
-                  >
-                    <option value="">—</option>
+                  />
+                  <datalist id="registration-specialties">
                     {specialties.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
+                      <option key={s.id} value={s.name} />
                     ))}
-                  </select>
+                  </datalist>
                 </div>
               </div>
             ) : (

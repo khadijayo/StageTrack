@@ -67,9 +67,18 @@ class StudentDashboard(APIView):
         ).order_by("application_deadline")[:5]
         recommended_ids = UniversityOpportunityRecommendation.objects.filter(university=profile.university).values_list("opportunity_id", flat=True) if profile.university_id else []
         recommended = Opportunity.objects.filter(pk__in=recommended_ids, status=Opportunity.Status.PUBLISHED, application_deadline__gte=now)[:5]
-        completed = sum(bool(value) for value in (profile.picture, profile.phone, profile.country_id, profile.university_id, profile.degree_level_id, profile.specialty_id, profile.cv))
+        completed = sum(bool(value) for value in (
+            profile.picture,
+            profile.phone,
+            profile.country_id or profile.country_name,
+            profile.university_id or profile.university_name,
+            profile.degree_level_id or profile.degree_level_name,
+            profile.specialty_id or profile.specialty_name,
+            profile.cv,
+        ))
         return Response({
             "application_counts": counts,
+            "saved_count": SavedOpportunity.objects.filter(student=profile).count(),
             "recent_applications": ApplicationSerializer(applications[:5], many=True).data,
             "saved_opportunities": SavedOpportunitySerializer(SavedOpportunity.objects.filter(student=profile).select_related("opportunity", "opportunity__company")[:5], many=True).data,
             "recommended_opportunities": OpportunitySerializer(recommended, many=True).data,

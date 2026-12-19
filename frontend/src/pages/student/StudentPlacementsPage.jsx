@@ -10,32 +10,70 @@ export default function StudentPlacementsPage() {
   const [universities, setUniversities] = useState([])
   const [selectedUni, setSelectedUni] = useState('')
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
 
   useEffect(() => {
     Promise.all([
       studentApi.getPlacements().catch(() => ({ results: [] })),
       studentApi.getConsents().catch(() => ({ results: [] })),
       organizationsApi.listUniversities().catch(() => ({ results: [] })),
-    ]).then(([pl, co, unis]) => {
+      studentApi.getMe(),
+    ]).then(([pl, co, unis, me]) => {
+      const availableUniversities = unis?.results || unis || []
       setPlacements(pl?.results || pl || [])
       setConsents(co?.results || co || [])
-      setUniversities(unis?.results || unis || [])
+      setUniversities(availableUniversities)
+      setSelectedUni(
+        me.university_name ||
+          availableUniversities.find((university) => university.id === me.university)?.name ||
+          '',
+      )
     })
+      .catch((err) => setError(err.message))
   }, [])
 
   const handleGrantConsent = async (e) => {
     e.preventDefault()
-    if (!selectedUni) return
+    const universityName = selectedUni.trim()
+    if (!universityName) return
+
     setError('')
+    setMessage('')
+
+    const university = universities.find(
+      (item) => item.name.trim().toLowerCase() === universityName.toLowerCase(),
+    )
+
+    if (!university) {
+      try {
+        await studentApi.updateMe({
+          university: null,
+          university_name: universityName,
+        })
+        setMessage(
+          lang === 'fr'
+            ? 'Établissement enregistré dans votre profil. Le consentement sera possible lorsqu’il sera inscrit sur StageTrack.'
+            : 'Institution saved to your profile. Consent will be available once it is registered on StageTrack.',
+        )
+      } catch (err) {
+        setError(err.message)
+      }
+      return
+    }
+
     try {
+      await studentApi.updateMe({
+        university: university.id,
+        university_name: university.name,
+      })
       const created = await studentApi.grantConsent({
-        university: Number(selectedUni),
+        university: university.id,
         scope: 'PLACEMENT',
         granted: true,
         policy_version: 'v1',
       })
       setConsents((prev) => [created, ...prev])
-      setSelectedUni('')
+      setMessage(lang === 'fr' ? 'Consentement accordé.' : 'Consent granted.')
     } catch (err) {
       setError(err.message)
     }
@@ -59,6 +97,11 @@ export default function StudentPlacementsPage() {
       {error && (
         <div className="px-3 py-2 rounded bg-light-error-container text-light-on-error-container font-body text-body-sm">
           {error}
+        </div>
+      )}
+      {message && (
+        <div className="px-3 py-2 rounded bg-verified-bg text-verified-text font-body text-body-sm">
+          {message}
         </div>
       )}
 
@@ -104,23 +147,26 @@ export default function StudentPlacementsPage() {
         </div>
 
         <form onSubmit={handleGrantConsent} className="flex flex-wrap gap-3">
-          <select
+          <input
+            type="text"
+            list="consent-universities"
             value={selectedUni}
             onChange={(e) => setSelectedUni(e.target.value)}
+            placeholder={lang === 'fr' ? 'Choisir ou saisir votre faculté' : 'Choose or enter your institution'}
             className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md min-w-[240px]"
-          >
-            <option value="">{t('auth.university')}</option>
+          />
+          <datalist id="consent-universities">
             {universities.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
+              <option key={u.id} value={u.name} />
             ))}
-          </select>
+          </datalist>
           <button
             type="submit"
             className="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md"
           >
-            {lang === 'fr' ? 'Accorder le consentement' : 'Grant consent'}
+            {universities.some((u) => u.name.trim().toLowerCase() === selectedUni.trim().toLowerCase())
+              ? lang === 'fr' ? 'Accorder le consentement' : 'Grant consent'
+              : lang === 'fr' ? 'Enregistrer l’établissement' : 'Save institution'}
           </button>
         </form>
 

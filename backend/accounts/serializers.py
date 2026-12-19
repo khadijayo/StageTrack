@@ -49,14 +49,30 @@ class RegistrationSerializer(serializers.Serializer):
 
 class StudentRegistrationSerializer(RegistrationSerializer):
     country = serializers.PrimaryKeyRelatedField(queryset=Country.objects.all(), required=False, allow_null=True)
+    country_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
     city = serializers.CharField(max_length=120, required=False, allow_blank=True)
     university = serializers.PrimaryKeyRelatedField(queryset=UniversityProfile.objects.all(), required=False, allow_null=True)
+    university_name = serializers.CharField(max_length=200, required=False, allow_blank=True)
     degree_level = serializers.PrimaryKeyRelatedField(queryset=DegreeLevel.objects.all(), required=False, allow_null=True)
+    degree_level_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
     specialty = serializers.PrimaryKeyRelatedField(queryset=Specialty.objects.all(), required=False, allow_null=True)
+    specialty_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
 
     @transaction.atomic
     def create(self, validated_data):
-        profile_data = {key: validated_data.pop(key) for key in ("country", "university", "degree_level", "specialty") if key in validated_data}
+        profile_data = {
+            key: validated_data.pop(key)
+            for key in ("country", "country_name", "university", "university_name", "degree_level", "degree_level_name", "specialty", "specialty_name")
+            if key in validated_data
+        }
+        for field, model, name_field in (
+            ("country", Country, "country_name"),
+            ("university", UniversityProfile, "university_name"),
+            ("degree_level", DegreeLevel, "degree_level_name"),
+            ("specialty", Specialty, "specialty_name"),
+        ):
+            if not profile_data.get(field) and profile_data.get(name_field):
+                profile_data[field] = model.objects.filter(name__iexact=profile_data[name_field].strip()).first()
         city = validated_data.pop("city", "")
         user = self.create_user(User.Role.STUDENT, validated_data)
         StudentProfile.objects.create(user=user, city=city, **profile_data)

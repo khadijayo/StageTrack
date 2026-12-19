@@ -47,9 +47,13 @@ export default function StudentProfilePage() {
         phone: profile.phone || '',
         city: profile.city || '',
         country: profile.country || null,
+        country_name: profile.country_name || '',
         university: profile.university || null,
+        university_name: profile.university_name || '',
         degree_level: profile.degree_level || null,
+        degree_level_name: profile.degree_level_name || '',
         specialty: profile.specialty || null,
+        specialty_name: profile.specialty_name || '',
         academic_year: profile.academic_year || '',
         graduation_year: profile.graduation_year ? Number(profile.graduation_year) : null,
         github_url: profile.github_url || '',
@@ -197,18 +201,21 @@ export default function StudentProfilePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md">{t('auth.country')}</label>
-            <select
-              value={profile.country || ''}
-              onChange={(e) => setProfile({ ...profile, country: e.target.value ? Number(e.target.value) : null })}
+            <input
+              type="text"
+              list="profile-countries"
+              value={profile.country_name || countries.find((c) => c.id === profile.country)?.name || ''}
+              onChange={(e) => {
+                const match = countries.find((c) => c.name.toLowerCase() === e.target.value.trim().toLowerCase())
+                setProfile({ ...profile, country_name: e.target.value, country: match?.id || null })
+              }}
               className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
-            >
-              <option value="">—</option>
+            />
+            <datalist id="profile-countries">
               {countries.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
+                <option key={c.id} value={c.name} />
               ))}
-            </select>
+            </datalist>
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md">{t('auth.city')}</label>
@@ -216,53 +223,63 @@ export default function StudentProfilePage() {
               type="text"
               value={profile.city || ''}
               onChange={(e) => setProfile({ ...profile, city: e.target.value })}
+              placeholder={lang === 'fr' ? 'Saisir votre ville' : 'Enter your city'}
               className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md">{t('auth.university')}</label>
-            <select
-              value={profile.university || ''}
-              onChange={(e) => setProfile({ ...profile, university: e.target.value ? Number(e.target.value) : null })}
+            <input
+              type="text"
+              list="profile-universities"
+              value={profile.university_name || universities.find((u) => u.id === profile.university)?.name || ''}
+              onChange={(e) => {
+                const match = universities.find((u) => u.name.toLowerCase() === e.target.value.trim().toLowerCase())
+                setProfile({ ...profile, university_name: e.target.value, university: match?.id || null })
+              }}
               className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
-            >
-              <option value="">—</option>
+            />
+            <datalist id="profile-universities">
               {universities.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
+                <option key={u.id} value={u.name} />
               ))}
-            </select>
+            </datalist>
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md">{t('auth.degree')}</label>
-            <select
-              value={profile.degree_level || ''}
-              onChange={(e) => setProfile({ ...profile, degree_level: e.target.value ? Number(e.target.value) : null })}
+            <input
+              type="text"
+              list="profile-degrees"
+              value={profile.degree_level_name || degrees.find((d) => d.id === profile.degree_level)?.name || ''}
+              onChange={(e) => {
+                const match = degrees.find((d) => d.name.toLowerCase() === e.target.value.trim().toLowerCase())
+                setProfile({ ...profile, degree_level_name: e.target.value, degree_level: match?.id || null })
+              }}
               className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
-            >
-              <option value="">—</option>
+            />
+            <datalist id="profile-degrees">
               {degrees.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
+                <option key={d.id} value={d.name} />
               ))}
-            </select>
+            </datalist>
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md">{t('auth.specialty')}</label>
-            <select
-              value={profile.specialty || ''}
-              onChange={(e) => setProfile({ ...profile, specialty: e.target.value ? Number(e.target.value) : null })}
+            <input
+              type="text"
+              list="profile-specialties"
+              value={profile.specialty_name || specialties.find((s) => s.id === profile.specialty)?.name || ''}
+              onChange={(e) => {
+                const match = specialties.find((s) => s.name.toLowerCase() === e.target.value.trim().toLowerCase())
+                setProfile({ ...profile, specialty_name: e.target.value, specialty: match?.id || null })
+              }}
               className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
-            >
-              <option value="">—</option>
+            />
+            <datalist id="profile-specialties">
               {specialties.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
+                <option key={s.id} value={s.name} />
               ))}
-            </select>
+            </datalist>
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md">
