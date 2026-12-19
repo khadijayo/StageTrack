@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { opportunitiesApi, organizationsApi } from '../api/endpoints'
 import { initialsFrom } from '../components/Badges'
-import BrandLogo from '../components/BrandLogo'
 import { VerifiedBadge } from '../components/Badges'
 import Icon from '../components/Icon'
 import OpportunityCard from '../components/OpportunityCard'
@@ -113,47 +112,58 @@ export default function HomePage() {
   return (
     <div>
       {/* HERO */}
-      <section className="bg-hero-bg text-on-hero py-16 lg:py-20 px-4 sm:px-6 border-b border-hero-border">
-        <div className="max-w-5xl mx-auto text-center flex flex-col items-center gap-6">
-          <div className="brand-hero-mark bg-[#0d0d0d] rounded-xl px-5 py-2 shadow-2xl border border-white/10">
-            <BrandLogo className="h-16 sm:h-20 w-auto" />
-          </div>
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-hero-surface border border-hero-border font-label text-label-sm uppercase tracking-wider text-on-hero-muted">
-            {t('hero.eyebrow')}
-          </span>
+      <section className="real-hero border-b border-hero-border">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[520px]">
+          <div className="lg:col-span-6 px-6 sm:px-10 lg:pl-12 lg:pr-8 py-12 lg:py-16 flex flex-col justify-center">
+            <span className="inline-flex self-start items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#CFE3D9] text-light-primary font-label text-label-sm shadow-sm">
+              <span className="w-5 h-5 rounded-full bg-light-primary text-white flex items-center justify-center text-[10px]">DZ</span>
+              {t('hero.eyebrow')}
+            </span>
 
-          <h1 className="font-headline text-display-lg-mobile lg:text-display-lg text-on-hero text-balance max-w-3xl">
-            <span>{t('hero.title1')}</span>{' '}
-            <span className="text-on-hero-muted">{t('hero.title2')}</span>
-          </h1>
+            <h1 className="font-headline text-display-lg-mobile lg:text-[48px] lg:leading-[54px] text-[#172033] mt-5 max-w-xl">
+              DZ-StageTrack
+              <span className="block text-light-primary mt-1">{t('hero.title1')} {t('hero.title2')}</span>
+            </h1>
 
-          <p className="font-body text-body-lg text-on-hero-muted max-w-2xl text-pretty">
-            {t('hero.subtitle')}
-          </p>
+            <p className="font-body text-body-lg text-[#526174] max-w-xl mt-5">
+              {t('hero.subtitle')}
+            </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Link
-              to="/opportunities"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded bg-light-surface text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change"
-            >
-              <span>{t('hero.ctaExplore')}</span>
-              <Icon name="arrow_forward" className="text-[18px]" />
-            </Link>
-            {!isAuthenticated && (
+            <div className="flex flex-wrap items-center gap-3 mt-7">
               <Link
-                to="/register"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded bg-hero-surface border border-hero-border text-on-hero font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change"
+                to="/opportunities"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-[0_8px_20px_rgba(8,122,87,0.20)] hover:bg-[#076B4C]"
               >
-                {t('hero.ctaJoin')}
+                <span>{t('hero.ctaExplore')}</span>
+                <Icon name="arrow_forward" className="text-[18px]" />
               </Link>
-            )}
+              {!isAuthenticated && (
+                <Link
+                  to="/about"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-light-outline-variant text-[#172033] font-label text-label-lg hover:border-light-primary"
+                >
+                  {lang === 'fr' ? 'En savoir plus' : 'Learn more'}
+                </Link>
+              )}
+            </div>
           </div>
 
-          {/* Search bar */}
-          <form
-            onSubmit={handleHeroSearch}
-            className="w-full max-w-4xl mt-4 bg-light-surface rounded-md p-2 grid grid-cols-1 md:grid-cols-12 gap-2 shadow-lg"
-          >
+          <div className="lg:col-span-6 min-h-[360px] lg:min-h-full relative overflow-hidden">
+            <img
+              src="/real-hero.jpg"
+              alt="Étudiants collaborant sur un projet professionnel"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+              fetchPriority="high"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-light-background px-4 sm:px-6 py-6">
+        <form
+          onSubmit={handleHeroSearch}
+          className="relative z-10 w-full max-w-5xl mx-auto bg-light-surface rounded-md p-2 grid grid-cols-1 md:grid-cols-12 gap-2 shadow-[0_12px_35px_rgba(35,73,116,0.14)] border border-hero-border"
+        >
             <div className="md:col-span-5 relative flex items-center">
               <Icon name="search" className="text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" />
               <input
@@ -173,9 +183,7 @@ export default function HomePage() {
               >
                 <option value="">{t('filters.anyCountry')}</option>
                 {countries.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
+                  <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             </div>
@@ -194,28 +202,12 @@ export default function HomePage() {
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="w-full h-full py-2.5 px-4 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change"
+                className="w-full h-full py-2.5 px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-[#076B4C] transition-colors duration-state-change"
               >
                 {t('hero.searchBtn')}
               </button>
             </div>
-          </form>
-
-          <div className="flex flex-wrap items-center justify-center gap-6 pt-2 text-on-hero-muted font-body text-body-sm">
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="verified" className="text-[16px]" />
-              <span>{t('hero.trust1')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="public" className="text-[16px]" />
-              <span>{t('hero.trust2')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="school" className="text-[16px]" />
-              <span>{t('hero.trust3')}</span>
-            </span>
-          </div>
-        </div>
+        </form>
       </section>
 
       {offline && (

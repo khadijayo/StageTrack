@@ -45,6 +45,166 @@
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
 }
 
+.real-hero {
+  background: linear-gradient(105deg, #f7fbff 0 50%, #eef7f4 50% 100%);
+}
+
+.banner-action {
+  position: absolute;
+  z-index: 10;
+  display: block;
+  height: 8.7%;
+  border-radius: 9999px;
+  transition: background-color 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out;
+}
+
+.banner-action-primary {
+  left: 4.6%;
+  top: 71.8%;
+  width: 19.3%;
+}
+
+.banner-action-secondary {
+  left: 24.9%;
+  top: 71.8%;
+  width: 11.8%;
+}
+
+.banner-action:hover {
+  background: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.36), 0 8px 22px rgba(0, 0, 0, 0.20);
+  transform: translateY(-2px);
+}
+
+.banner-action:focus-visible {
+  outline: 3px solid #99efe5;
+  outline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+  .hero-banner {
+    min-height: 700px;
+  }
+}
+
+.hero-orb {
+  background: linear-gradient(145deg, #d9f2ff 10%, #eef7ff 58%, #dff7ed 100%);
+  clip-path: circle(48% at 58% 56%);
+  opacity: 0.95;
+}
+
+.hero-building {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(220, 236, 250, 0.9)),
+    #cddfed;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: -14px 18px 40px rgba(39, 100, 180, 0.12);
+}
+
+.hero-building::before {
+  content: 'ENTREPRISE';
+  position: absolute;
+  right: 5%;
+  top: 18%;
+  color: #245b91;
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(-8deg);
+  padding: 5px 8px;
+  border: 1px solid rgba(36, 91, 145, 0.25);
+}
+
+.hero-building-windows {
+  position: absolute;
+  inset: 42% 9% 8%;
+  background:
+    repeating-linear-gradient(90deg, #8ab7d8 0 14px, transparent 14px 24px),
+    repeating-linear-gradient(0deg, #9cc7df 0 16px, transparent 16px 29px);
+  clip-path: polygon(0 0, 100% 12%, 100% 100%, 0 100%);
+  opacity: 0.75;
+}
+
+.hero-person {
+  width: 160px;
+  height: 265px;
+  z-index: 3;
+}
+
+.hero-person-head {
+  position: absolute;
+  left: 48px;
+  top: 17px;
+  width: 86px;
+  height: 96px;
+  border-radius: 48% 48% 44% 44%;
+  background: #24324a;
+  box-shadow: inset -12px -5px 0 #172033;
+  z-index: 3;
+}
+
+.hero-person-head::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 48px;
+  width: 18px;
+  height: 30px;
+  border-radius: 50%;
+  background: #dca88d;
+}
+
+.hero-person-body {
+  position: absolute;
+  left: 30px;
+  bottom: 0;
+  width: 150px;
+  height: 190px;
+  border-radius: 55px 55px 12px 12px;
+  background: linear-gradient(135deg, #f7fbff 0 48%, #dbe8f4 48% 100%);
+  border: 1px solid rgba(39, 100, 180, 0.12);
+  box-shadow: 12px 12px 30px rgba(35, 73, 116, 0.12);
+  transform: skewX(-5deg);
+}
+
+.hero-person-laptop {
+  position: absolute;
+  right: -18px;
+  bottom: 20px;
+  width: 96px;
+  height: 68px;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(145deg, #526174, #172033);
+  border: 3px solid #eef5fb;
+  transform: skewX(-8deg) rotate(-2deg);
+  z-index: 4;
+}
+
+.hero-card {
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(214, 228, 240, 0.9);
+  border-radius: 10px;
+  box-shadow: 0 14px 35px rgba(35, 73, 116, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.hero-card-main {
+  min-width: 205px;
+  padding: 13px;
+}
+
+.hero-card-small {
+  padding: 9px 12px;
+  color: #087a57;
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .opportunity-card {
   transform: translateY(0);
 }
