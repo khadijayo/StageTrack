@@ -23,7 +23,20 @@ connecting students, companies, and universities internationally.
 3. Install requirements.
 4. Configure your environment variables.
 5. Run migrations.
-6. Start the development server.
+6. Start the development server (`python manage.py runserver`).
+
+## Frontend Technologies
+
+- React 19 + Vite
+- React Router
+- Tailwind CSS (StageTrack Stitch design tokens)
+
+## Frontend Setup
+
+1. Navigate to `frontend/`.
+2. Install dependencies: `npm install`.
+3. Copy `.env.example` to `.env` if you need a custom API URL (by default Vite proxies `/api` to `http://127.0.0.1:8000`).
+4. Start the development server: `npm run dev` (runs on `http://localhost:5173`).
 
 ## Project Status
 

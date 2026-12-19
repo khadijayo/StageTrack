@@ -1,0 +1,374 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { organizationsApi } from '../api/endpoints'
+import BrandLogo from '../components/BrandLogo'
+import Icon from '../components/Icon'
+import { roleHomePath } from '../components/ProtectedRoute'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useTaxonomy } from '../hooks/useTaxonomy'
+
+export default function RegisterPage() {
+  const { registerAndLogin } = useAuth()
+  const { lang, setLang, t } = useLanguage()
+  const { countries, degrees, specialties } = useTaxonomy()
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+
+  const initialRole = ['STUDENT', 'COMPANY', 'UNIVERSITY'].includes(searchParams.get('role'))
+    ? searchParams.get('role')
+    : 'STUDENT'
+
+  const [role, setRole] = useState(initialRole)
+  const [universities, setUniversities] = useState([])
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [orgName, setOrgName] = useState('')
+  const [country, setCountry] = useState('')
+  const [city, setCity] = useState('')
+  const [website, setWebsite] = useState('')
+  const [contactPhone, setContactPhone] = useState('')
+  const [university, setUniversity] = useState('')
+  const [degreeLevel, setDegreeLevel] = useState('')
+  const [specialty, setSpecialty] = useState('')
+
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    organizationsApi
+      .listUniversities()
+      .then((res) => setUniversities(res?.results || res || []))
+      .catch(() => {})
+  }, [])
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSubmitting(true)
+
+    try {
+      let payload
+      if (role === 'STUDENT') {
+        payload = {
+          email,
+          password,
+          first_name: firstName,
+          last_name: lastName,
+          city,
+          country: country ? Number(country) : null,
+          university: university ? Number(university) : null,
+          degree_level: degreeLevel ? Number(degreeLevel) : null,
+          specialty: specialty ? Number(specialty) : null,
+        }
+      } else {
+        payload = {
+          email,
+          password,
+          first_name: firstName,
+          last_name: lastName,
+          name: orgName,
+          country: Number(country),
+          city,
+          website,
+          contact_phone: contactPhone,
+        }
+      }
+
+      const me = await registerAndLogin(role, payload)
+      navigate(roleHomePath(me.role), { replace: true })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-light-background text-light-on-background">
+      <header className="bg-light-surface border-b border-light-outline-variant">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center">
+            <BrandLogo className="h-12 w-auto" />
+          </Link>
+          <div className="flex items-center gap-3">
+            <div className="inline-flex items-center rounded border border-light-outline-variant bg-light-surface-container p-0.5">
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2.5 py-1 rounded-sm font-label text-label-md ${
+                  lang === 'en' ? 'bg-light-surface text-light-on-surface shadow-sm' : 'text-light-on-surface-variant'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('fr')}
+                className={`px-2.5 py-1 rounded-sm font-label text-label-md ${
+                  lang === 'fr' ? 'bg-light-surface text-light-on-surface shadow-sm' : 'text-light-on-surface-variant'
+                }`}
+              >
+                FR
+              </button>
+            </div>
+            <Link
+              to="/"
+              className="px-3.5 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md hover:bg-light-surface-container"
+            >
+              {t('auth.backHome')}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center px-4 py-10">
+        <section className="w-full max-w-xl bg-light-surface border border-light-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+          <div>
+            <p className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+              {t('auth.registerEyebrow')}
+            </p>
+            <h1 className="font-headline text-headline-md text-light-on-surface mt-1">
+              {role === 'STUDENT'
+                ? t('auth.registerStudent')
+                : role === 'COMPANY'
+                  ? t('auth.registerCompany')
+                  : t('auth.registerUniversity')}
+            </h1>
+          </div>
+
+          {/* Role Switch */}
+          <div className="grid grid-cols-3 gap-1 p-1 rounded bg-light-surface-container">
+            {['STUDENT', 'COMPANY', 'UNIVERSITY'].map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRole(r)}
+                className={`py-2 rounded-sm font-label text-label-md transition-colors duration-state-change ${
+                  role === r
+                    ? 'bg-light-surface text-light-on-surface shadow-sm'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface'
+                }`}
+              >
+                {t(`roles.${r}`)}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">
+                  {t('auth.firstName')}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">
+                  {t('auth.lastName')}
+                </label>
+                <input
+                  type="text"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                />
+              </div>
+            </div>
+
+            {role !== 'STUDENT' && (
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">
+                  {t('auth.orgName')}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">
+                  {t('auth.email')}
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">
+                  {t('auth.password')}
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">
+                  {t('auth.country')}
+                </label>
+                <select
+                  required={role !== 'STUDENT'}
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                >
+                  <option value="">{t('filters.anyCountry')}</option>
+                  {countries.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">
+                  {t('auth.city')}
+                </label>
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                />
+              </div>
+            </div>
+
+            {role === 'STUDENT' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label text-label-sm text-light-on-surface">
+                    {t('auth.university')}
+                  </label>
+                  <select
+                    value={university}
+                    onChange={(e) => setUniversity(e.target.value)}
+                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-sm"
+                  >
+                    <option value="">—</option>
+                    {universities.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label text-label-sm text-light-on-surface">
+                    {t('auth.degree')}
+                  </label>
+                  <select
+                    value={degreeLevel}
+                    onChange={(e) => setDegreeLevel(e.target.value)}
+                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-sm"
+                  >
+                    <option value="">—</option>
+                    {degrees.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label text-label-sm text-light-on-surface">
+                    {t('auth.specialty')}
+                  </label>
+                  <select
+                    value={specialty}
+                    onChange={(e) => setSpecialty(e.target.value)}
+                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-sm"
+                  >
+                    <option value="">—</option>
+                    {specialties.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label text-label-md text-light-on-surface">
+                    {t('auth.website')}
+                  </label>
+                  <input
+                    type="url"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    placeholder="https://..."
+                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label text-label-md text-light-on-surface">
+                    {t('auth.phone')}
+                  </label>
+                  <input
+                    type="tel"
+                    value={contactPhone}
+                    onChange={(e) => setContactPhone(e.target.value)}
+                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                  />
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="px-3 py-2.5 rounded bg-light-error-container text-light-on-error-container font-body text-body-sm flex items-center gap-2"
+              >
+                <Icon name="error" className="text-[18px]" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60"
+            >
+              {submitting ? t('auth.creatingAccount') : t('auth.submitRegister')}
+            </button>
+          </form>
+
+          <p className="font-body text-body-sm text-light-on-surface-variant text-center pt-2 border-t border-light-outline-variant">
+            {t('auth.haveAccount')}{' '}
+            <Link to="/login" className="font-label text-light-secondary hover:underline">
+              {t('nav.login')}
+            </Link>
+          </p>
+        </section>
+      </main>
+    </div>
+  )
+}
