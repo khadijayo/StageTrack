@@ -37,3 +37,7 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 .env.local
+
+# Local testing and audit reports
+/*_REPORT.md
+/*_AUDIT.md
