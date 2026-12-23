@@ -61,9 +61,15 @@ class UniversityManagementApiTests(APITestCase):
         }, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         user = User.objects.get(email="professor@example.com")
+        self.assertTrue(user.email_verified)
         representative = user.university_representative
         self.assertEqual(representative.university, self.university)
         self.assertEqual(representative.status, UniversityRepresentative.Status.PENDING)
+        login = self.client.post(reverse("token-obtain-pair"), {
+            "email": user.email, "password": "Pass12345!",
+        }, format="json")
+        self.assertEqual(login.status_code, status.HTTP_200_OK)
+        self.assertIn("access", login.data)
         self.client.force_authenticate(self.admin)
         review_queue = self.client.get(reverse("admin-university-representative-list"), {"status": "PENDING"})
         self.assertEqual(review_queue.status_code, status.HTTP_200_OK)

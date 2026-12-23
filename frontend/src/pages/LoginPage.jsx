@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import Icon from '../components/Icon'
 import { roleHomePath } from '../components/ProtectedRoute'
@@ -10,6 +10,7 @@ export default function LoginPage() {
   const { login } = useAuth()
   const { lang, setLang, t } = useLanguage()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -84,6 +85,12 @@ export default function LoginPage() {
             </h1>
           </div>
 
+          {searchParams.get('registered') === '1' && (
+            <p role="status" className="px-3 py-2 rounded bg-verified-bg text-verified-text font-body text-body-sm">
+              {lang === 'fr' ? 'Compte créé. Vous pouvez maintenant vous connecter.' : 'Account created. You can sign in now.'}
+            </p>
+          )}
+
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="login-email" className="font-label text-label-md text-light-on-surface">
@@ -149,15 +156,7 @@ export default function LoginPage() {
               {t('nav.signup')}
             </Link>
           </p>
-          <p className="text-center font-body text-body-sm">
-            <Link to="/forgot-password" className="font-label text-light-secondary hover:underline">
-              {lang === 'fr' ? 'Mot de passe oublié ?' : 'Forgot your password?'}
-            </Link>
-            {' · '}
-            <Link to="/verify-email" className="font-label text-light-secondary hover:underline">
-              {lang === 'fr' ? 'Vérifier mon e-mail' : 'Verify my email'}
-            </Link>
-          </p>
+          <p className="text-center font-body text-body-sm text-light-on-surface-variant"><Link to="/forgot-password" className="font-label text-light-secondary hover:underline">{lang === 'fr' ? 'Récupération par e-mail temporairement indisponible' : 'Email password recovery is temporarily unavailable'}</Link></p>
         </section>
       </main>
     </div>

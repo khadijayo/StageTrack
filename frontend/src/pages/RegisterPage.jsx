@@ -84,7 +84,7 @@ export default function RegisterPage() {
       }
 
       await registerAndLogin(role, payload)
-      navigate(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`, { replace: true })
+      navigate('/login?registered=1', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

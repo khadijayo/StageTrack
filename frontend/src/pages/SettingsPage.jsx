@@ -69,6 +69,11 @@ export default function SettingsPage() {
         <h2 className="font-headline text-headline-sm text-light-on-surface">
           {lang === 'fr' ? 'Changer le mot de passe' : 'Change password'}
         </h2>
+        <p className="font-body text-body-sm text-light-on-surface-variant">
+          {lang === 'fr'
+            ? 'La récupération par e-mail est temporairement indisponible. Conservez votre mot de passe actuel pour pouvoir le modifier ici.'
+            : 'Email password recovery is temporarily unavailable. Keep your current password so you can update it here.'}
+        </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md text-light-on-surface">

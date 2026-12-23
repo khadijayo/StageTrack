@@ -58,23 +58,6 @@ class PasswordChangeSerializer(serializers.Serializer):
         return value
 
 
-class EmailAddressSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-
-
-class AccountEmailTokenSerializer(serializers.Serializer):
-    uid = serializers.CharField()
-    token = serializers.CharField()
-
-
-class PasswordResetConfirmSerializer(AccountEmailTokenSerializer):
-    new_password = serializers.CharField(write_only=True, validators=[validate_password])
-
-    def validate_new_password(self, value):
-        validate_password(value, self.context.get("user"))
-        return value
-
-
 class RegistrationSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True, min_length=8, validators=[validate_password])
@@ -88,10 +71,7 @@ class RegistrationSerializer(serializers.Serializer):
         return normalized
 
     def create_user(self, role, validated_data):
-        user = User.objects.create_user(role=role, email_verified=False, **validated_data)
-        from .email_services import send_verification_email
-        transaction.on_commit(lambda: send_verification_email(user))
-        return user
+        return User.objects.create_user(role=role, email_verified=True, **validated_data)
 
     def to_representation(self, instance):
         return CurrentUserSerializer(instance).data
