@@ -1,8 +1,13 @@
+from django.core import mail
+from django.test import override_settings
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from rest_framework import status
 from rest_framework.test import APITestCase
 from taxonomy.models import Country
 from .models import User
+from .email_services import account_email_token, send_password_reset_email
 
 
 class RegistrationAndAuthenticationTests(APITestCase):
@@ -78,3 +83,47 @@ class RegistrationAndAuthenticationTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         refresh = self.client.post(reverse("token-refresh"), {"refresh": token}, format="json")
         self.assertEqual(refresh.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", FRONTEND_URL="https://stage.example")
+    def test_email_verification_is_required_for_login_and_token_is_single_use(self):
+        response = self.client.post(reverse("register-student"), {
+            "email": "verify@example.com", "password": self.password, "first_name": "Amel",
+            "country": self.country.pk,
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        user = User.objects.get(email="verify@example.com")
+        self.assertFalse(user.email_verified)
+        blocked_login = self.client.post(reverse("token-obtain-pair"), {"email": user.email, "password": self.password}, format="json")
+        self.assertEqual(blocked_login.status_code, status.HTTP_401_UNAUTHORIZED)
+        token = account_email_token.make_token(user)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        verified = self.client.post(reverse("email-verify"), {"uid": uid, "token": token}, format="json")
+        self.assertEqual(verified.status_code, status.HTTP_200_OK)
+        self.assertTrue(verified.data["email_verified"])
+        replay = self.client.post(reverse("email-verify"), {"uid": uid, "token": token}, format="json")
+        self.assertEqual(replay.status_code, status.HTTP_400_BAD_REQUEST)
+        login = self.client.post(reverse("token-obtain-pair"), {"email": user.email, "password": self.password}, format="json")
+        self.assertEqual(login.status_code, status.HTTP_200_OK)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", FRONTEND_URL="https://stage.example")
+    def test_password_reset_email_and_confirmation_change_password(self):
+        user = User.objects.create_user(email="reset@example.com", password=self.password, role=User.Role.STUDENT)
+        self.assertTrue(send_password_reset_email(user))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("reset-password?uid=", mail.outbox[0].body)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = account_email_token.make_token(user)
+        response = self.client.post(reverse("password-reset-confirm"), {
+            "uid": uid, "token": token, "new_password": "AnotherSecure2026!",
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(User.objects.get(pk=user.pk).check_password("AnotherSecure2026!"))
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", FRONTEND_URL="https://stage.example")
+    def test_resend_verification_is_generic_and_sends_only_for_unverified_user(self):
+        user = User.objects.create_user(email="pending@example.com", password=self.password, role=User.Role.STUDENT, email_verified=False)
+        response = self.client.post(reverse("email-verification-resend"), {"email": user.email}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 1)
+        generic = self.client.post(reverse("email-verification-resend"), {"email": "missing@example.com"}, format="json")
+        self.assertEqual(generic.data["detail"], response.data["detail"])

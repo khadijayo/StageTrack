@@ -4,7 +4,7 @@ from rest_framework import generics, permissions
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from accounts.permissions import IsStudent, IsUniversity
+from accounts.permissions import IsStudent, IsUniversity, university_for_user
 from organizations.models import UniversityProfile
 from profiles.models import StudentProfile
 from .models import ConsentHistory, Placement, PlacementConsent
@@ -20,8 +20,8 @@ class UniversityPlacementList(generics.ListAPIView):
         if getattr(self, "swagger_fake_view", False):
             return Placement.objects.none()
         return Placement.objects.filter(
-            university__user=self.request.user,
-            student__consents__university__user=self.request.user,
+            university=university_for_user(self.request.user),
+            student__consents__university=university_for_user(self.request.user),
             student__consents__scope=PlacementConsent.Scope.PLACEMENT,
             student__consents__granted=True,
         ).select_related("student__user", "company", "university").distinct()

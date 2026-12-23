@@ -36,6 +36,7 @@ class User(AbstractUser):
 
     username = None
     email = models.EmailField(unique=True)
+    email_verified = models.BooleanField(default=True, db_index=True)
     role = models.CharField(max_length=12, choices=Role.choices)
 
     USERNAME_FIELD = "email"

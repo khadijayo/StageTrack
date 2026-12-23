@@ -33,7 +33,7 @@ class UserChangeForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ("email", "password", "first_name", "last_name", "role", "is_active", "is_staff", "is_superuser", "groups", "user_permissions", "last_login", "date_joined")
+        fields = ("email", "password", "first_name", "last_name", "role", "email_verified", "is_active", "is_staff", "is_superuser", "groups", "user_permissions", "last_login", "date_joined")
 
 
 @admin.register(User)
@@ -47,7 +47,7 @@ class CustomUserAdmin(UserAdmin):
     search_fields = ("email", "first_name", "last_name")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Personal info", {"fields": ("first_name", "last_name", "role")}),
+        ("Personal info", {"fields": ("first_name", "last_name", "role", "email_verified")}),
         ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Important dates", {"fields": ("last_login", "date_joined")}),
     )

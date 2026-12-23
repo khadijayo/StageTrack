@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { organizationsApi } from '../api/endpoints'
 import BrandLogo from '../components/BrandLogo'
 import Icon from '../components/Icon'
-import { roleHomePath } from '../components/ProtectedRoute'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useTaxonomy } from '../hooks/useTaxonomy'
@@ -15,7 +14,7 @@ export default function RegisterPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
-  const initialRole = ['STUDENT', 'COMPANY', 'UNIVERSITY'].includes(searchParams.get('role'))
+  const initialRole = ['STUDENT', 'COMPANY', 'UNIVERSITY', 'UNIVERSITY_REPRESENTATIVE'].includes(searchParams.get('role'))
     ? searchParams.get('role')
     : 'STUDENT'
 
@@ -52,7 +51,9 @@ export default function RegisterPage() {
 
     try {
       let payload
-      if (role === 'STUDENT') {
+      if (role === 'UNIVERSITY_REPRESENTATIVE') {
+        payload = { email, password, first_name: firstName, last_name: lastName, university: Number(university) }
+      } else if (role === 'STUDENT') {
         payload = {
           email,
           password,
@@ -79,8 +80,8 @@ export default function RegisterPage() {
         }
       }
 
-      const me = await registerAndLogin(role, payload)
-      navigate(roleHomePath(me.role), { replace: true })
+      await registerAndLogin(role, payload)
+      navigate(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`, { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -133,7 +134,9 @@ export default function RegisterPage() {
               {t('auth.registerEyebrow')}
             </p>
             <h1 className="font-headline text-headline-md text-light-on-surface mt-1">
-              {role === 'STUDENT'
+              {role === 'UNIVERSITY_REPRESENTATIVE'
+                ? (lang === 'fr' ? 'Inscription représentant universitaire' : 'Register as a university representative')
+                : role === 'STUDENT'
                 ? t('auth.registerStudent')
                 : role === 'COMPANY'
                   ? t('auth.registerCompany')
@@ -142,8 +145,8 @@ export default function RegisterPage() {
           </div>
 
           {/* Role Switch */}
-          <div className="grid grid-cols-3 gap-1 p-1 rounded bg-light-surface-container">
-            {['STUDENT', 'COMPANY', 'UNIVERSITY'].map((r) => (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded bg-light-surface-container">
+            {['STUDENT', 'COMPANY', 'UNIVERSITY', 'UNIVERSITY_REPRESENTATIVE'].map((r) => (
               <button
                 key={r}
                 type="button"
@@ -154,7 +157,7 @@ export default function RegisterPage() {
                     : 'text-light-on-surface-variant hover:text-light-on-surface'
                 }`}
               >
-                {t(`roles.${r}`)}
+                {r === 'UNIVERSITY_REPRESENTATIVE' ? (lang === 'fr' ? 'Représentant' : 'Representative') : t(`roles.${r}`)}
               </button>
             ))}
           </div>
@@ -186,7 +189,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {role !== 'STUDENT' && (
+            {(role === 'COMPANY' || role === 'UNIVERSITY') && (
               <div className="flex flex-col gap-1.5">
                 <label className="font-label text-label-md text-light-on-surface">
                   {t('auth.orgName')}
@@ -229,42 +232,25 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {role !== 'UNIVERSITY_REPRESENTATIVE' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <label className="font-label text-label-md text-light-on-surface">
                   {t('auth.country')}
                 </label>
-                {role === 'STUDENT' ? (
-                  <>
-                    <input
-                      type="text"
-                      list="registration-countries"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      placeholder={lang === 'fr' ? 'Saisir votre pays' : 'Enter your country'}
-                      className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
-                    />
-                    <datalist id="registration-countries">
-                      {countries.map((c) => (
-                        <option key={c.id} value={c.name} />
-                      ))}
-                    </datalist>
-                  </>
-                ) : (
-                  <select
-                    required
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
-                  >
-                    <option value="">{t('filters.anyCountry')}</option>
-                    {countries.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                <select
+                  required={role !== 'STUDENT'}
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
+                >
+                  <option value="">{t('filters.anyCountry')}</option>
+                  {countries.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="flex flex-col gap-1.5">
                 <label className="font-label text-label-md text-light-on-surface">
@@ -278,9 +264,19 @@ export default function RegisterPage() {
                   className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
                 />
               </div>
-            </div>
+              </div>
+            )}
 
-            {role === 'STUDENT' ? (
+            {role === 'UNIVERSITY_REPRESENTATIVE' ? (
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label text-label-md text-light-on-surface">{t('auth.university')}</label>
+                <select required value={university} onChange={(e) => setUniversity(e.target.value)} className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+                  <option value="">{lang === 'fr' ? 'Sélectionner une université' : 'Select your university'}</option>
+                  {universities.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                </select>
+                <p className="font-body text-body-sm text-light-on-surface-variant">{lang === 'fr' ? 'Votre affiliation doit être vérifiée par StageTrack.' : 'Your affiliation must be verified by StageTrack before you can publish or validate.'}</p>
+              </div>
+            ) : role === 'STUDENT' ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="flex flex-col gap-1.5">
                   <label className="font-label text-label-sm text-light-on-surface">

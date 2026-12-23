@@ -7,6 +7,10 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from accounts.permissions import IsStudent
+from organizations.models import UniversityAnnouncement
+from opportunities.models import UniversityOpportunityRepost
+from opportunities.serializers import UniversityOpportunityRepostSerializer
+from organizations.serializers import UniversityAnnouncementSerializer
 from applications.models import Application
 from applications.serializers import ApplicationSerializer
 from opportunities.models import Opportunity, SavedOpportunity, UniversityOpportunityRecommendation
@@ -49,6 +53,42 @@ class StudentApplications(generics.ListAPIView):
         if getattr(self, "swagger_fake_view", False):
             return Application.objects.none()
         return Application.objects.filter(student__user=self.request.user).select_related("opportunity", "student__user")
+
+
+class StudentUniversityAnnouncements(generics.ListAPIView):
+    serializer_class = UniversityAnnouncementSerializer
+    permission_classes = (permissions.IsAuthenticated, IsStudent)
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return UniversityAnnouncement.objects.none()
+        try:
+            university_id = self.request.user.student_profile.university_id
+        except StudentProfile.DoesNotExist:
+            return UniversityAnnouncement.objects.none()
+        if university_id is None:
+            return UniversityAnnouncement.objects.none()
+        return UniversityAnnouncement.objects.filter(
+            university_id=university_id, status=UniversityAnnouncement.Status.PUBLISHED
+        ).select_related("university", "author")
+
+
+class StudentUniversityReposts(generics.ListAPIView):
+    serializer_class = UniversityOpportunityRepostSerializer
+    permission_classes = (permissions.IsAuthenticated, IsStudent)
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return UniversityOpportunityRepost.objects.none()
+        try:
+            university_id = self.request.user.student_profile.university_id
+        except StudentProfile.DoesNotExist:
+            return UniversityOpportunityRepost.objects.none()
+        if university_id is None:
+            return UniversityOpportunityRepost.objects.none()
+        return UniversityOpportunityRepost.objects.filter(university_id=university_id).select_related(
+            "university", "opportunity", "opportunity__company", "opportunity__country", "reposted_by"
+        )
 
 
 class StudentDashboard(APIView):

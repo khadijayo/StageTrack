@@ -53,6 +53,28 @@ The dedicated `STAGETRACK_TEST_DB_*` credentials should be set in the shell or `
 
 The API schema is available at `/api/schema/`, with Swagger UI at `/api/docs/`.
 
+## Account email delivery
+
+Development defaults to Django's console email backend. New registrations must verify their email before obtaining JWTs. Password reset and verification requests use generic responses and are throttled. To deliver mail in production, configure `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` (or `EMAIL_USE_SSL`), `DEFAULT_FROM_EMAIL`, and `FRONTEND_URL` as environment variables. Do not put provider credentials in source control. No email provider is bundled; Render must have a working SMTP configuration before these flows can deliver messages.
+
+## University representatives
+
+- A new university registration creates a pending representative and an unverified university.
+- Additional representatives can register through `POST /api/v1/auth/register/university-representative/` with their account details and an existing `university` ID.
+- A Django staff administrator verifies the university using `PATCH /api/v1/admin/universities/{id}/verification/` with `{"verified": true}`, and verifies/rejects a representative using `PATCH /api/v1/admin/university-representatives/{id}/` with a status and optional note.
+- Verified representatives can manage university recommendations, publish announcements, decide validation requests and repost opportunities. Unverified representatives can read their university workspace and create announcement drafts, but cannot publish or validate.
+- Announcement/repost feeds for a student are scoped to their profile's university. University validation is independent of a company's publication status.
+
+New university API routes:
+
+- `GET /api/v1/universities/me/representatives/`
+- `GET/POST /api/v1/universities/me/announcements/`; `GET/PUT/PATCH/DELETE /api/v1/universities/me/announcements/{id}/`; `POST .../{id}/publish/`
+- `GET /api/v1/universities/me/validations/`; `PATCH /api/v1/universities/me/validations/{id}/`
+- `GET/POST /api/v1/universities/me/reposts/`; `DELETE /api/v1/universities/me/reposts/{id}/`
+- Company request: `POST /api/v1/companies/me/opportunities/{id}/university-validations/`
+- Student feeds: `GET /api/v1/students/me/university-announcements/` and `/api/v1/students/me/university-reposts/`
+- Notification count: `GET /api/v1/notifications/unread-count/`
+
 ## API route groups
 
 - `/api/v1/auth/`: role registration, email/password login, JWT refresh, authenticated user.

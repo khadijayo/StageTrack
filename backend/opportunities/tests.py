@@ -43,3 +43,21 @@ class OpportunityRulesTests(APITestCase):
         self.offer.status = Opportunity.Status.CLOSED
         self.offer.save()
         self.assertFalse(check_eligibility(self.student, self.offer)["eligible"])
+
+    def test_search_duration_location_company_and_publication_filters(self):
+        self.offer.published_at = timezone.now() - timedelta(days=1)
+        self.offer.city = "Algiers"
+        self.offer.duration_weeks = 12
+        self.offer.save()
+        newer = Opportunity.objects.create(
+            title="Frontend Summer Placement", company=self.company, description="Frontend work",
+            opportunity_type=Opportunity.Type.SUMMER_INTERNSHIP, status=Opportunity.Status.PUBLISHED,
+            country=self.country, city="Oran", duration_weeks=6,
+            published_at=timezone.now(), application_deadline=timezone.now() + timedelta(days=8),
+        )
+        url = reverse("opportunity-list")
+        response = self.client.get(url, {"search": "Frontend", "duration_max": 8, "city": "oran", "company": self.company.pk})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual([row["id"] for row in response.data["results"]], [newer.pk])
+        filtered = self.client.get(url, {"published_after": (timezone.now() - timedelta(hours=1)).isoformat()})
+        self.assertEqual([row["id"] for row in filtered.data["results"]], [newer.pk])

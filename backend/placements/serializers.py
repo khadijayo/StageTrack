@@ -11,6 +11,13 @@ class PlacementSerializer(serializers.ModelSerializer):
         fields = ("id", "student", "student_name", "university", "company", "company_name", "opportunity", "title", "starts_on", "ends_on", "status", "created_at", "updated_at")
         read_only_fields = fields
 
+    def validate(self, attrs):
+        start = attrs.get("starts_on", getattr(self.instance, "starts_on", None))
+        end = attrs.get("ends_on", getattr(self.instance, "ends_on", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"ends_on": "Placement end date must be on or after its start date."})
+        return attrs
+
 
 class PlacementConsentSerializer(serializers.ModelSerializer):
     granted = serializers.BooleanField(default=True)

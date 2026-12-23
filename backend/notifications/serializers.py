@@ -11,3 +11,7 @@ class NotificationSerializer(serializers.ModelSerializer):
 
 class ActionResponseSerializer(serializers.Serializer):
     updated = serializers.BooleanField()
+
+
+class UnreadCountSerializer(serializers.Serializer):
+    unread_count = serializers.IntegerField(min_value=0)

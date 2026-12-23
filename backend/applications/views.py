@@ -70,12 +70,15 @@ class ChangeApplicationStatus(APIView):
             changed_by=request.user,
             note=serializer.validated_data.get("note", ""),
         )
-        Notification.objects.create(
+        Notification.objects.get_or_create(
             user=application.student.user,
-            title="Application status updated",
-            message=f"Your application for {application.opportunity.title} is now {application.get_status_display()}.",
             category="APPLICATION",
             target_url=f"/applications/{application.pk}/",
+            dedupe_key=f"application-status:{application.pk}:{new_status}",
+            defaults={
+                "title": "Application status updated",
+                "message": f"Your application for {application.opportunity.title} is now {application.get_status_display()}.",
+            },
         )
         return Response(ApplicationSerializer(application).data)
 
@@ -99,5 +102,6 @@ class WithdrawApplication(APIView):
             message=f"A student withdrew their application for {application.opportunity.title}.",
             category="APPLICATION",
             target_url=f"/applications/{application.pk}/",
+            dedupe_key=f"application-withdrawn:{application.pk}",
         )
         return Response(ApplicationSerializer(application).data, status=status.HTTP_200_OK)

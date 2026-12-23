@@ -7,3 +7,6 @@ DATABASES = {
         "NAME": ":memory:",
     }
 }
+
+# Fast, test-only password hashing keeps the API suite focused on behavior.
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

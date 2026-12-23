@@ -4,7 +4,7 @@ from rest_framework import generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import Notification
-from .serializers import ActionResponseSerializer, NotificationSerializer
+from .serializers import ActionResponseSerializer, NotificationSerializer, UnreadCountSerializer
 
 
 class NotificationList(generics.ListAPIView):
@@ -15,7 +15,6 @@ class NotificationList(generics.ListAPIView):
         if getattr(self, "swagger_fake_view", False):
             return Notification.objects.none()
         return Notification.objects.filter(user=self.request.user)
-
 
 class MarkNotificationRead(APIView):
     permission_classes = (permissions.IsAuthenticated,)
@@ -37,3 +36,11 @@ class MarkAllNotificationsRead(APIView):
     def post(self, request):
         Notification.objects.filter(user=request.user, is_read=False).update(is_read=True, read_at=timezone.now())
         return Response({"updated": True})
+
+
+class UnreadNotificationCount(APIView):
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = UnreadCountSerializer
+
+    def get(self, request):
+        return Response({"unread_count": Notification.objects.filter(user=request.user, is_read=False).count()})

@@ -44,7 +44,7 @@ class Opportunity(models.Model):
     required_languages = models.ManyToManyField("taxonomy.Language", blank=True, related_name="opportunities")
     required_documents = models.JSONField(default=list, blank=True, help_text="Document labels required from applicants")
     positions = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)])
-    duration_weeks = models.PositiveSmallIntegerField(null=True, blank=True)
+    duration_weeks = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MinValueValidator(1)])
     start_date = models.DateField(null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
     application_deadline = models.DateTimeField(db_index=True)
@@ -83,3 +83,42 @@ class UniversityOpportunityRecommendation(models.Model):
     class Meta:
         ordering = ("-created_at",)
         constraints = [models.UniqueConstraint(fields=("university", "opportunity"), name="unique_university_opportunity_recommendation")]
+
+
+class UniversityOpportunityValidation(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+
+    university = models.ForeignKey("organizations.UniversityProfile", on_delete=models.CASCADE, related_name="opportunity_validations")
+    opportunity = models.ForeignKey(Opportunity, on_delete=models.CASCADE, related_name="university_validations")
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="requested_university_validations")
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewed_university_validations")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    comment = models.CharField(max_length=500, blank=True)
+    requested_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-requested_at",)
+        constraints = [models.UniqueConstraint(fields=("university", "opportunity"), name="unique_university_opportunity_validation")]
+        indexes = [models.Index(fields=("university", "status", "requested_at"), name="uni_validation_queue_idx")]
+
+    def __str__(self):
+        return f"{self.university.name}: {self.opportunity.title} ({self.status})"
+
+
+class UniversityOpportunityRepost(models.Model):
+    university = models.ForeignKey("organizations.UniversityProfile", on_delete=models.CASCADE, related_name="opportunity_reposts")
+    opportunity = models.ForeignKey(Opportunity, on_delete=models.CASCADE, related_name="university_reposts")
+    reposted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="created_university_reposts")
+    reposted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-reposted_at",)
+        constraints = [models.UniqueConstraint(fields=("university", "opportunity"), name="unique_university_opportunity_repost")]
+        indexes = [models.Index(fields=("university", "reposted_at"), name="uni_repost_date_idx")]
+
+    def __str__(self):
+        return f"{self.university.name} reposted {self.opportunity.title}"

@@ -2,16 +2,46 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from rest_framework import serializers
 from .models import User
-from organizations.models import CompanyProfile, UniversityProfile
+from organizations.models import CompanyProfile, UniversityProfile, UniversityRepresentative
 from profiles.models import StudentProfile
 from taxonomy.models import Country, DegreeLevel, Specialty
 
 
 class CurrentUserSerializer(serializers.ModelSerializer):
+    university_id = serializers.SerializerMethodField()
+    university_name = serializers.SerializerMethodField()
+    university_representative_status = serializers.SerializerMethodField()
+    university_verified = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ("id", "email", "first_name", "last_name", "role")
+        fields = ("id", "email", "email_verified", "first_name", "last_name", "role", "university_id", "university_name", "university_verified", "university_representative_status")
         read_only_fields = fields
+
+    def get_university_id(self, obj) -> int | None:
+        university = self._university(obj)
+        return university.pk if university else None
+
+    def get_university_name(self, obj) -> str | None:
+        university = self._university(obj)
+        return university.name if university else None
+
+    def get_university_verified(self, obj) -> bool | None:
+        university = self._university(obj)
+        return university.verified if university else None
+
+    def get_university_representative_status(self, obj) -> str | None:
+        try:
+            return obj.university_representative.status
+        except UniversityRepresentative.DoesNotExist:
+            return UniversityRepresentative.Status.VERIFIED if hasattr(obj, "university_profile") and obj.university_profile.verified else None
+
+    @staticmethod
+    def _university(obj):
+        try:
+            return obj.university_representative.university
+        except UniversityRepresentative.DoesNotExist:
+            return getattr(obj, "university_profile", None)
 
 
 class PasswordChangeSerializer(serializers.Serializer):
@@ -28,6 +58,23 @@ class PasswordChangeSerializer(serializers.Serializer):
         return value
 
 
+class EmailAddressSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class AccountEmailTokenSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+
+
+class PasswordResetConfirmSerializer(AccountEmailTokenSerializer):
+    new_password = serializers.CharField(write_only=True, validators=[validate_password])
+
+    def validate_new_password(self, value):
+        validate_password(value, self.context.get("user"))
+        return value
+
+
 class RegistrationSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True, min_length=8, validators=[validate_password])
@@ -41,7 +88,10 @@ class RegistrationSerializer(serializers.Serializer):
         return normalized
 
     def create_user(self, role, validated_data):
-        return User.objects.create_user(role=role, **validated_data)
+        user = User.objects.create_user(role=role, email_verified=False, **validated_data)
+        from .email_services import send_verification_email
+        transaction.on_commit(lambda: send_verification_email(user))
+        return user
 
     def to_representation(self, instance):
         return CurrentUserSerializer(instance).data
@@ -107,5 +157,17 @@ class UniversityRegistrationSerializer(RegistrationSerializer):
         profile_data = {"country": validated_data.pop("country"), "city": validated_data.pop("city", ""), "website": validated_data.pop("website", ""), "contact_phone": validated_data.pop("contact_phone", "")}
         name = validated_data.pop("name")
         user = self.create_user(User.Role.UNIVERSITY, validated_data)
-        UniversityProfile.objects.create(user=user, name=name, **profile_data)
+        university = UniversityProfile.objects.create(user=user, name=name, **profile_data)
+        UniversityRepresentative.objects.create(user=user, university=university)
+        return user
+
+
+class UniversityRepresentativeRegistrationSerializer(RegistrationSerializer):
+    university = serializers.PrimaryKeyRelatedField(queryset=UniversityProfile.objects.all())
+
+    @transaction.atomic
+    def create(self, validated_data):
+        university = validated_data.pop("university")
+        user = self.create_user(User.Role.UNIVERSITY, validated_data)
+        UniversityRepresentative.objects.create(user=user, university=university)
         return user

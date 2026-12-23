@@ -23,6 +23,11 @@ class Placement(models.Model):
     class Meta:
         ordering = ("-starts_on",)
 
+    def clean(self):
+        super().clean()
+        if self.ends_on and self.starts_on and self.ends_on < self.starts_on:
+            raise ValidationError({"ends_on": "Placement end date must be on or after its start date."})
+
     def __str__(self):
         return f"{self.title} — {self.student}"
 

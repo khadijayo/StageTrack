@@ -67,6 +67,7 @@ class ApplicationCreateSerializer(serializers.ModelSerializer):
             message=f"A student applied for {application.opportunity.title}.",
             category="APPLICATION",
             target_url=f"/applications/{application.pk}/",
+            dedupe_key=f"application-received:{application.pk}",
         )
         return application
 

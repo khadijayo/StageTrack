@@ -149,6 +149,15 @@ export default function LoginPage() {
               {t('nav.signup')}
             </Link>
           </p>
+          <p className="text-center font-body text-body-sm">
+            <Link to="/forgot-password" className="font-label text-light-secondary hover:underline">
+              {lang === 'fr' ? 'Mot de passe oublié ?' : 'Forgot your password?'}
+            </Link>
+            {' · '}
+            <Link to="/verify-email" className="font-label text-light-secondary hover:underline">
+              {lang === 'fr' ? 'Vérifier mon e-mail' : 'Verify my email'}
+            </Link>
+          </p>
         </section>
       </main>
     </div>

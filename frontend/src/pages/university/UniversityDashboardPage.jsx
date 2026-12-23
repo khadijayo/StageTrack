@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { universityApi } from '../../api/endpoints'
 import { formatDateShort, PartnerBadge } from '../../components/Badges'
 import { useLanguage } from '../../context/LanguageContext'
+import { useAuth } from '../../context/AuthContext'
 
 export default function UniversityDashboardPage() {
   const { lang, t } = useLanguage()
+  const { user } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -116,7 +118,22 @@ export default function UniversityDashboardPage() {
         </nav>
       </div>
 
-      <section aria-label={lang === 'fr' ? 'Indicateurs' : 'Key statistics'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {(!user?.university_verified || user?.university_representative_status !== 'VERIFIED') && (
+        <div
+          role="status"
+          className="rounded border border-light-outline-variant bg-light-surface-container p-4 font-body text-body-sm text-light-on-surface"
+        >
+          {lang === 'fr'
+            ? 'Votre université et votre affiliation doivent être vérifiées avant de publier des annonces, recommander ou valider des opportunités.'
+            : 'Your university and representative affiliation must be verified before you can publish announcements, recommend, or validate opportunities.'}
+        </div>
+      )}
+
+      {/* Metrics */}
+      <section
+        aria-label={lang === 'fr' ? 'Indicateurs' : 'Key statistics'}
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+      >
         <div className="bg-light-surface border border-light-outline-variant rounded-md p-5">
           <p className="font-body text-body-sm text-light-on-surface-variant">{t('sidebar.uniPlacements')}</p>
           <p className="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">{placementTotal}</p>

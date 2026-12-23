@@ -47,11 +47,13 @@ export function AuthProvider({ children }) {
       await authApi.registerCompany(payload)
     } else if (role === 'UNIVERSITY') {
       await authApi.registerUniversity(payload)
+    } else if (role === 'UNIVERSITY_REPRESENTATIVE') {
+      await authApi.registerUniversityRepresentative(payload)
     } else {
       throw new Error('Invalid account role.')
     }
-    return login(payload.email, payload.password)
-  }, [login])
+    return { email: payload.email }
+  }, [])
 
   const logout = useCallback(async () => {
     const refresh = tokenStorage.getRefresh()

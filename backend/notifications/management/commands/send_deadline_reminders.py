@@ -33,10 +33,13 @@ class Command(BaseCommand):
             for user_id in recipient_ids:
                 _, created = Notification.objects.get_or_create(
                     user_id=user_id,
-                    category="DEADLINE",
-                    target_url=f"/opportunities/{offer.pk}/",
-                    title="Application deadline approaching",
-                    defaults={"message": f"The deadline for {offer.title} is {offer.application_deadline.isoformat()}."},
+                    dedupe_key=f"deadline:{offer.pk}:user:{user_id}",
+                    defaults={
+                        "category": "DEADLINE",
+                        "target_url": f"/opportunities/{offer.pk}/",
+                        "title": "Application deadline approaching",
+                        "message": f"The deadline for {offer.title} is {offer.application_deadline.isoformat()}.",
+                    },
                 )
                 sent += int(created)
         self.stdout.write(self.style.SUCCESS(f"Created {sent} deadline reminder(s)."))
