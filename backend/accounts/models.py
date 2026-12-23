@@ -32,12 +32,12 @@ class User(AbstractUser):
     class Role(models.TextChoices):
         STUDENT = "STUDENT", "Student"
         COMPANY = "COMPANY", "Company"
-        UNIVERSITY = "UNIVERSITY", "University"
+        UNIVERSITY_REPRESENTATIVE = "UNIVERSITY_REPRESENTATIVE", "University representative"
 
     username = None
     email = models.EmailField(unique=True)
     email_verified = models.BooleanField(default=True, db_index=True)
-    role = models.CharField(max_length=12, choices=Role.choices)
+    role = models.CharField(max_length=25, choices=Role.choices)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["role"]

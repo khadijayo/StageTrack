@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext'
 export function roleHomePath(role) {
   if (role === 'STUDENT') return '/student'
   if (role === 'COMPANY') return '/company'
-  if (role === 'UNIVERSITY') return '/university'
+  if (role === 'UNIVERSITY_REPRESENTATIVE') return '/university'
   return '/'
 }
 

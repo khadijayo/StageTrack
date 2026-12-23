@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.decorators import action
 from drf_spectacular.utils import extend_schema
-from accounts.permissions import IsCompany, IsUniversity, IsVerifiedUniversityRepresentative, university_for_user
+from accounts.permissions import IsCompany, IsUniversityRepresentative, IsVerifiedUniversityRepresentative, university_for_user
 from applications.models import Application
 from applications.serializers import ApplicationSerializer
 from opportunities.models import Opportunity, UniversityOpportunityRecommendation
@@ -60,7 +60,7 @@ class PublicUniversityDetail(generics.RetrieveAPIView):
 
 class UniversityMe(generics.RetrieveUpdateAPIView):
     serializer_class = UniversitySerializer
-    permission_classes = (permissions.IsAuthenticated, IsUniversity)
+    permission_classes = (permissions.IsAuthenticated, IsUniversityRepresentative)
 
     def get_object(self):
         return get_object_or_404(UniversityProfile, pk=university_for_user(self.request.user).pk)
@@ -68,7 +68,7 @@ class UniversityMe(generics.RetrieveUpdateAPIView):
 
 class UniversityPartnerCompanies(generics.ListAPIView):
     serializer_class = PartnerCompanySerializer
-    permission_classes = (permissions.IsAuthenticated, IsUniversity)
+    permission_classes = (permissions.IsAuthenticated, IsUniversityRepresentative)
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
@@ -78,7 +78,7 @@ class UniversityPartnerCompanies(generics.ListAPIView):
 
 class UniversityAnnouncementViewSet(viewsets.ModelViewSet):
     serializer_class = UniversityAnnouncementSerializer
-    permission_classes = (permissions.IsAuthenticated, IsUniversity)
+    permission_classes = (permissions.IsAuthenticated, IsUniversityRepresentative)
     http_method_names = ("get", "post", "put", "patch", "delete", "head", "options")
 
     def get_queryset(self):
@@ -100,7 +100,7 @@ class UniversityAnnouncementViewSet(viewsets.ModelViewSet):
         instance.delete()
 
     @extend_schema(request=None, responses={200: UniversityAnnouncementSerializer})
-    @action(detail=True, methods=("post",), permission_classes=(permissions.IsAuthenticated, IsUniversity), url_path="publish")
+    @action(detail=True, methods=("post",), permission_classes=(permissions.IsAuthenticated, IsUniversityRepresentative), url_path="publish")
     @transaction.atomic
     def publish(self, request, pk=None):
         if not IsVerifiedUniversityRepresentative().has_permission(request, self):
@@ -124,7 +124,7 @@ class UniversityAnnouncementViewSet(viewsets.ModelViewSet):
 
 class UniversityRepresentativeList(generics.ListAPIView):
     serializer_class = UniversityRepresentativeSerializer
-    permission_classes = (permissions.IsAuthenticated, IsUniversity)
+    permission_classes = (permissions.IsAuthenticated, IsUniversityRepresentative)
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
@@ -193,7 +193,7 @@ class CompanyDashboard(APIView):
 
 
 class UniversityDashboard(APIView):
-    permission_classes = (permissions.IsAuthenticated, IsUniversity)
+    permission_classes = (permissions.IsAuthenticated, IsUniversityRepresentative)
     serializer_class = UniversityDashboardSerializer
 
     def get(self, request):

@@ -45,8 +45,6 @@ export function AuthProvider({ children }) {
       await authApi.registerStudent(payload)
     } else if (role === 'COMPANY') {
       await authApi.registerCompany(payload)
-    } else if (role === 'UNIVERSITY') {
-      await authApi.registerUniversity(payload)
     } else if (role === 'UNIVERSITY_REPRESENTATIVE') {
       await authApi.registerUniversityRepresentative(payload)
     } else {

@@ -1,18 +1,15 @@
 from rest_framework.permissions import BasePermission
-from organizations.models import UniversityProfile, UniversityRepresentative
+from organizations.models import UniversityRepresentative
 from .models import User
 
 
 def university_for_user(user):
-    if not user or not user.is_authenticated or user.role != User.Role.UNIVERSITY:
+    if not user or not user.is_authenticated or user.role != User.Role.UNIVERSITY_REPRESENTATIVE:
         return None
     try:
         return user.university_representative.university
     except UniversityRepresentative.DoesNotExist:
-        try:
-            return user.university_profile
-        except UniversityProfile.DoesNotExist:
-            return None
+        return None
 
 
 def has_verified_university_affiliation(user):
@@ -22,9 +19,7 @@ def has_verified_university_affiliation(user):
     try:
         return user.university_representative.status == "VERIFIED"
     except UniversityRepresentative.DoesNotExist:
-        # Compatibility for profile owners created before representative records
-        # were introduced; the data migration creates their explicit records.
-        return university.user_id == user.pk
+        return False
 
 
 class IsRole(BasePermission):
@@ -42,14 +37,14 @@ class IsCompany(IsRole):
     allowed_roles = (User.Role.COMPANY,)
 
 
-class IsUniversity(IsRole):
-    allowed_roles = (User.Role.UNIVERSITY,)
+class IsUniversityRepresentative(IsRole):
+    allowed_roles = (User.Role.UNIVERSITY_REPRESENTATIVE,)
 
     def has_permission(self, request, view):
         return super().has_permission(request, view) and university_for_user(request.user) is not None
 
 
-class IsVerifiedUniversityRepresentative(IsUniversity):
+class IsVerifiedUniversityRepresentative(IsUniversityRepresentative):
     message = "A verified representative of a verified university is required."
 
     def has_permission(self, request, view):

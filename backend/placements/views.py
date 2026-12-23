@@ -4,7 +4,7 @@ from rest_framework import generics, permissions
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from accounts.permissions import IsStudent, IsUniversity, university_for_user
+from accounts.permissions import IsStudent, IsUniversityRepresentative, university_for_user
 from organizations.models import UniversityProfile
 from profiles.models import StudentProfile
 from .models import ConsentHistory, Placement, PlacementConsent
@@ -13,7 +13,7 @@ from .serializers import PlacementConsentSerializer, PlacementSerializer
 
 class UniversityPlacementList(generics.ListAPIView):
     serializer_class = PlacementSerializer
-    permission_classes = (permissions.IsAuthenticated, IsUniversity)
+    permission_classes = (permissions.IsAuthenticated, IsUniversityRepresentative)
 
     def get_queryset(self):
         # University views only include placements for students with active placement consent.

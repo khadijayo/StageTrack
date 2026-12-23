@@ -23,7 +23,7 @@ const SIDEBAR_MENUS = {
     { to: '/company/profile', icon: 'verified', labelKey: 'sidebar.companyProfile' },
     { to: '/settings', icon: 'settings', labelKey: 'sidebar.settings' },
   ],
-  UNIVERSITY: [
+  UNIVERSITY_REPRESENTATIVE: [
     { to: '/university', icon: 'account_balance', labelKey: 'sidebar.dashboard', end: true },
     { to: '/university/recommendations', icon: 'recommend', labelKey: 'sidebar.recommended' },
     { to: '/university/partners', icon: 'handshake', labelKey: 'sidebar.partners' },

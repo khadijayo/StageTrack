@@ -1,5 +1,7 @@
 from django.core import mail
 from django.test import override_settings
+from django.apps import apps
+from django.db import connection
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -53,19 +55,25 @@ class RegistrationAndAuthenticationTests(APITestCase):
         login = self.client.post(reverse("token-obtain-pair"), {"email": user.email, "password": self.password}, format="json")
         self.assertEqual(login.status_code, status.HTTP_200_OK)
 
-    def test_university_registration_creates_university_profile(self):
-        response = self.client.post(reverse("register-university"), self.registration_data(name="University of Algiers", country=self.country.pk), format="json")
+    def test_university_representative_registration_creates_university_and_logs_in(self):
+        response = self.client.post(
+            reverse("register-university-representative"),
+            self.registration_data(name="University of Algiers", country=self.country.pk),
+            format="json",
+        )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         user = User.objects.get(email="student@example.com")
         self.assertEqual(user.universityprofile.name, "University of Algiers")
+        self.assertEqual(user.role, User.Role.UNIVERSITY_REPRESENTATIVE)
+        self.assertEqual(user.university_representative.university, user.universityprofile)
         self.assertTrue(user.email_verified)
         login = self.client.post(reverse("token-obtain-pair"), {"email": user.email, "password": self.password}, format="json")
         self.assertEqual(login.status_code, status.HTTP_200_OK)
 
-    def test_company_and_university_registration_accept_numeric_country_id(self):
+    def test_company_and_representative_registration_accept_numeric_country_id(self):
         for role, endpoint, email, name in (
             ("company", "register-company", "company-country@example.com", "Country Company"),
-            ("university", "register-university", "university-country@example.com", "Country University"),
+            ("university", "register-university-representative", "university-country@example.com", "Country University"),
         ):
             data = self.registration_data(email=email, name=name, country=self.country.pk)
             response = self.client.post(reverse(endpoint), data, format="json")
@@ -73,6 +81,22 @@ class RegistrationAndAuthenticationTests(APITestCase):
             user = User.objects.get(email=email)
             profile = user.companyprofile if role == "company" else user.universityprofile
             self.assertEqual(profile.country_id, self.country.pk)
+
+    def test_legacy_university_role_conversion_preserves_university_and_representative(self):
+        from importlib import import_module
+        from types import SimpleNamespace
+        from organizations.models import UniversityProfile, UniversityRepresentative
+
+        user = User.objects.create_user(email="legacy-university@example.com", password=self.password, role="UNIVERSITY")
+        university = UniversityProfile.objects.create(user=user, name="Legacy University", country=self.country)
+        representative = UniversityRepresentative.objects.create(user=user, university=university)
+        migration = import_module("accounts.migrations.0004_university_representative_role")
+        migration.convert_university_users(apps, SimpleNamespace(connection=connection))
+        user.refresh_from_db()
+        representative.refresh_from_db()
+        self.assertEqual(user.role, User.Role.UNIVERSITY_REPRESENTATIVE)
+        self.assertEqual(representative.university_id, university.pk)
+        self.assertEqual(representative.user_id, user.pk)
 
     def test_student_registration_accepts_numeric_country_id(self):
         response = self.client.post(
@@ -128,6 +152,7 @@ class RegistrationAndAuthenticationTests(APITestCase):
         self.assertEqual(self.client.post("/api/v1/auth/email/verification/resend/").status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(self.client.post("/api/v1/auth/password/reset/").status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(self.client.post("/api/v1/auth/password/reset/confirm/").status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.client.post("/api/v1/auth/register/university/").status_code, status.HTTP_404_NOT_FOUND)
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_registration_and_in_app_notification_do_not_send_email(self):

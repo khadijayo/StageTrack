@@ -22,7 +22,7 @@ class UniversityManagementApiTests(APITestCase):
         self.student = StudentProfile.objects.create(user=self.student_user, university=self.university)
         self.other_student_user = User.objects.create_user(email="student-b@example.com", password="Pass12345!", role=User.Role.STUDENT)
         self.other_student = StudentProfile.objects.create(user=self.other_student_user, university=self.other_university)
-        self.admin = User.objects.create_superuser(email="admin@example.com", password="AdminPass12345!", role=User.Role.UNIVERSITY)
+        self.admin = User.objects.create_superuser(email="admin@example.com", password="AdminPass12345!", role=User.Role.STUDENT)
         company_user = User.objects.create_user(email="company@example.com", password="Pass12345!", role=User.Role.COMPANY)
         from organizations.models import CompanyProfile
         self.company = CompanyProfile.objects.create(user=company_user, name="Northstar", country=self.country)
@@ -34,7 +34,7 @@ class UniversityManagementApiTests(APITestCase):
         )
 
     def create_university(self, name, email):
-        user = User.objects.create_user(email=email, password="Pass12345!", role=User.Role.UNIVERSITY)
+        user = User.objects.create_user(email=email, password="Pass12345!", role=User.Role.UNIVERSITY_REPRESENTATIVE)
         university = UniversityProfile.objects.create(user=user, name=name, country=self.country)
         representative = UniversityRepresentative.objects.create(user=user, university=university)
         return university, user, representative
@@ -82,6 +82,22 @@ class UniversityManagementApiTests(APITestCase):
         allowed = self.client.get(reverse("university-validation-list"))
         self.assertEqual(allowed.status_code, status.HTTP_200_OK)
 
+    def test_representative_manages_own_university_profile_and_dashboard(self):
+        self.client.force_authenticate(self.owner)
+        dashboard = self.client.get(reverse("university-dashboard"))
+        self.assertEqual(dashboard.status_code, status.HTTP_200_OK)
+        profile = self.client.get(reverse("university-me"))
+        self.assertEqual(profile.status_code, status.HTTP_200_OK)
+        self.assertEqual(profile.data["id"], self.university.pk)
+        updated = self.client.patch(reverse("university-me"), {"description": "Managed by its representative."}, format="json")
+        self.assertEqual(updated.status_code, status.HTTP_200_OK)
+        self.university.refresh_from_db()
+        self.assertEqual(self.university.description, "Managed by its representative.")
+
+        self.client.force_authenticate(self.other_owner)
+        other_profile = self.client.get(reverse("university-me"))
+        self.assertEqual(other_profile.status_code, status.HTTP_200_OK)
+        self.assertEqual(other_profile.data["id"], self.other_university.pk)
     def test_announcement_draft_publish_and_student_audience(self):
         self.client.force_authenticate(self.owner)
         created = self.client.post(reverse("university-announcement-list"), {

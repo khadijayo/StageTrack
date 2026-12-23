@@ -4,7 +4,6 @@ export const authApi = {
   login: (credentials) => apiRequest('/auth/login/', { method: 'POST', body: credentials, auth: false }),
   registerStudent: (data) => apiRequest('/auth/register/student/', { method: 'POST', body: data, auth: false }),
   registerCompany: (data) => apiRequest('/auth/register/company/', { method: 'POST', body: data, auth: false }),
-  registerUniversity: (data) => apiRequest('/auth/register/university/', { method: 'POST', body: data, auth: false }),
   registerUniversityRepresentative: (data) => apiRequest('/auth/register/university-representative/', { method: 'POST', body: data, auth: false }),
   getMe: () => apiRequest('/auth/me/'),
   logout: (refresh) => apiRequest('/auth/logout/', { method: 'POST', body: { refresh } }),

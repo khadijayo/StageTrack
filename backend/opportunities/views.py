@@ -8,7 +8,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema
-from accounts.permissions import IsCompany, IsStudent, IsUniversity, IsVerifiedUniversityRepresentative, university_for_user
+from accounts.permissions import IsCompany, IsStudent, IsVerifiedUniversityRepresentative, university_for_user
 from applications.serializers import ApplicationCreateSerializer
 from notifications.services import notify_students_of_matching_opportunity
 from organizations.models import CompanyProfile, UniversityProfile

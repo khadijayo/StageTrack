@@ -124,29 +124,39 @@ class CompanyRegistrationSerializer(RegistrationSerializer):
         return user
 
 
-class UniversityRegistrationSerializer(RegistrationSerializer):
-    name = serializers.CharField(max_length=200)
-    country = serializers.PrimaryKeyRelatedField(queryset=Country.objects.all())
+class UniversityRepresentativeRegistrationSerializer(RegistrationSerializer):
+    university = serializers.PrimaryKeyRelatedField(queryset=UniversityProfile.objects.all(), required=False)
+    name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    country = serializers.PrimaryKeyRelatedField(queryset=Country.objects.all(), required=False)
     city = serializers.CharField(max_length=120, required=False, allow_blank=True)
     website = serializers.URLField(required=False, allow_blank=True)
     contact_phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
 
-    @transaction.atomic
-    def create(self, validated_data):
-        profile_data = {"country": validated_data.pop("country"), "city": validated_data.pop("city", ""), "website": validated_data.pop("website", ""), "contact_phone": validated_data.pop("contact_phone", "")}
-        name = validated_data.pop("name")
-        user = self.create_user(User.Role.UNIVERSITY, validated_data)
-        university = UniversityProfile.objects.create(user=user, name=name, **profile_data)
-        UniversityRepresentative.objects.create(user=user, university=university)
-        return user
-
-
-class UniversityRepresentativeRegistrationSerializer(RegistrationSerializer):
-    university = serializers.PrimaryKeyRelatedField(queryset=UniversityProfile.objects.all())
+    def validate(self, attrs):
+        university = attrs.get("university")
+        if university:
+            if any(attrs.get(field) for field in ("name", "country", "city", "website", "contact_phone")):
+                raise serializers.ValidationError("Choose an existing university or provide details for a new university.")
+        elif not attrs.get("name") or not attrs.get("country"):
+            raise serializers.ValidationError({"university": "Select an existing university or provide a name and country for a new one."})
+        elif UniversityProfile.objects.filter(name__iexact=attrs["name"].strip()).exists():
+            raise serializers.ValidationError({"name": "A university with this name already exists. Choose it from the existing universities list."})
+        return attrs
 
     @transaction.atomic
     def create(self, validated_data):
-        university = validated_data.pop("university")
-        user = self.create_user(User.Role.UNIVERSITY, validated_data)
+        university = validated_data.pop("university", None)
+        new_university_data = None
+        if university is None:
+            new_university_data = {
+                "name": validated_data.pop("name"),
+                "country": validated_data.pop("country"),
+                "city": validated_data.pop("city", ""),
+                "website": validated_data.pop("website", ""),
+                "contact_phone": validated_data.pop("contact_phone", ""),
+            }
+        user = self.create_user(User.Role.UNIVERSITY_REPRESENTATIVE, validated_data)
+        if new_university_data is not None:
+            university = UniversityProfile.objects.create(user=user, **new_university_data)
         UniversityRepresentative.objects.create(user=user, university=university)
         return user

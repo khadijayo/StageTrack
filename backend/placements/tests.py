@@ -15,7 +15,7 @@ from .models import Placement, PlacementConsent
 class PlacementAndConsentApiTests(APITestCase):
     def setUp(self):
         country = Country.objects.get(code="DZ")
-        self.uni_user = User.objects.create_user(email="uni@example.com", password="Pass12345!", role=User.Role.UNIVERSITY)
+        self.uni_user = User.objects.create_user(email="uni@example.com", password="Pass12345!", role=User.Role.UNIVERSITY_REPRESENTATIVE)
         self.university = UniversityProfile.objects.create(user=self.uni_user, name="University", country=country, verified=True)
         UniversityRepresentative.objects.create(user=self.uni_user, university=self.university, status=UniversityRepresentative.Status.VERIFIED)
         company_user = User.objects.create_user(email="company@example.com", password="Pass12345!", role=User.Role.COMPANY)

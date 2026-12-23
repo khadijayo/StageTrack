@@ -44,7 +44,7 @@ export default function App() {
               <Route path="/companies/:id" element={<CompanyProfilePage />} />
               <Route path="/about" element={<AboutPage />} />
 
-              <Route element={<ProtectedRoute allowedRoles={['STUDENT', 'COMPANY', 'UNIVERSITY']} />}>
+              <Route element={<ProtectedRoute allowedRoles={['STUDENT', 'COMPANY', 'UNIVERSITY_REPRESENTATIVE']} />}>
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
 
@@ -64,7 +64,7 @@ export default function App() {
                 <Route path="/company/profile" element={<CompanyProfileEditorPage />} />
               </Route>
 
-              <Route element={<ProtectedRoute allowedRoles={['UNIVERSITY']} />}>
+              <Route element={<ProtectedRoute allowedRoles={['UNIVERSITY_REPRESENTATIVE']} />}>
                 <Route path="/university" element={<UniversityDashboardPage />} />
                 <Route path="/university/recommendations" element={<UniversityRecommendationsPage />} />
                 <Route path="/university/partners" element={<UniversityPartnersPage />} />

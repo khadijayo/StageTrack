@@ -14,7 +14,7 @@ export default function RegisterPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
-  const initialRole = ['STUDENT', 'COMPANY', 'UNIVERSITY', 'UNIVERSITY_REPRESENTATIVE'].includes(searchParams.get('role'))
+  const initialRole = ['STUDENT', 'COMPANY', 'UNIVERSITY_REPRESENTATIVE'].includes(searchParams.get('role'))
     ? searchParams.get('role')
     : 'STUDENT'
 
@@ -31,6 +31,7 @@ export default function RegisterPage() {
   const [website, setWebsite] = useState('')
   const [contactPhone, setContactPhone] = useState('')
   const [university, setUniversity] = useState('')
+  const [universityMode, setUniversityMode] = useState('new')
   const [degreeLevel, setDegreeLevel] = useState('')
   const [specialty, setSpecialty] = useState('')
 
@@ -47,7 +48,7 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    if (role !== 'UNIVERSITY_REPRESENTATIVE' && (!country || countriesError || taxonomyLoading)) {
+    if ((role !== 'UNIVERSITY_REPRESENTATIVE' || universityMode === 'new') && (!country || countriesError || taxonomyLoading)) {
       setError(countriesError || (taxonomyLoading ? t('auth.countriesLoading') : t('auth.countryRequired')))
       return
     }
@@ -56,7 +57,12 @@ export default function RegisterPage() {
     try {
       let payload
       if (role === 'UNIVERSITY_REPRESENTATIVE') {
-        payload = { email, password, first_name: firstName, last_name: lastName, university: Number(university) }
+        payload = { email, password, first_name: firstName, last_name: lastName }
+        if (universityMode === 'existing') {
+          payload.university = Number(university)
+        } else {
+          Object.assign(payload, { name: orgName, country: Number(country), city, website, contact_phone: contactPhone })
+        }
       } else if (role === 'STUDENT') {
         payload = {
           email,
@@ -138,18 +144,18 @@ export default function RegisterPage() {
             </p>
             <h1 className="font-headline text-headline-md text-light-on-surface mt-1">
               {role === 'UNIVERSITY_REPRESENTATIVE'
-                ? (lang === 'fr' ? 'Inscription représentant universitaire' : 'Register as a university representative')
+                ? t('auth.registerUniversityRepresentative')
                 : role === 'STUDENT'
                 ? t('auth.registerStudent')
                 : role === 'COMPANY'
                   ? t('auth.registerCompany')
-                  : t('auth.registerUniversity')}
+                  : t('auth.registerUniversityRepresentative')}
             </h1>
           </div>
 
           {/* Role Switch */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded bg-light-surface-container">
-            {['STUDENT', 'COMPANY', 'UNIVERSITY', 'UNIVERSITY_REPRESENTATIVE'].map((r) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 p-1 rounded bg-light-surface-container">
+            {['STUDENT', 'COMPANY', 'UNIVERSITY_REPRESENTATIVE'].map((r) => (
               <button
                 key={r}
                 type="button"
@@ -160,7 +166,7 @@ export default function RegisterPage() {
                     : 'text-light-on-surface-variant hover:text-light-on-surface'
                 }`}
               >
-                {r === 'UNIVERSITY_REPRESENTATIVE' ? (lang === 'fr' ? 'Représentant' : 'Representative') : t(`roles.${r}`)}
+                {t(`roles.${r}`)}
               </button>
             ))}
           </div>
@@ -192,10 +198,10 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {(role === 'COMPANY' || role === 'UNIVERSITY') && (
+            {(role === 'COMPANY' || (role === 'UNIVERSITY_REPRESENTATIVE' && universityMode === 'new')) && (
               <div className="flex flex-col gap-1.5">
                 <label className="font-label text-label-md text-light-on-surface">
-                  {t('auth.orgName')}
+                  {role === 'UNIVERSITY_REPRESENTATIVE' ? t('auth.universityName') : t('auth.orgName')}
                 </label>
                 <input
                   type="text"
@@ -235,7 +241,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {role !== 'UNIVERSITY_REPRESENTATIVE' && (
+            {(role !== 'UNIVERSITY_REPRESENTATIVE' || universityMode === 'new') && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <label className="font-label text-label-md text-light-on-surface">
@@ -277,13 +283,19 @@ export default function RegisterPage() {
             )}
 
             {role === 'UNIVERSITY_REPRESENTATIVE' ? (
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label text-label-md text-light-on-surface">{t('auth.university')}</label>
-                <select required value={university} onChange={(e) => setUniversity(e.target.value)} className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
-                  <option value="">{lang === 'fr' ? 'Sélectionner une université' : 'Select your university'}</option>
-                  {universities.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+              <div className="flex flex-col gap-3">
+                <label className="font-label text-label-md text-light-on-surface">{t('auth.universityAccount')}</label>
+                <select value={universityMode} onChange={(e) => setUniversityMode(e.target.value)} className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+                  <option value="new">{t('auth.createUniversity')}</option>
+                  <option value="existing">{t('auth.joinExistingUniversity')}</option>
                 </select>
-                <p className="font-body text-body-sm text-light-on-surface-variant">{lang === 'fr' ? 'Votre affiliation doit être vérifiée par StageTrack.' : 'Your affiliation must be verified by StageTrack before you can publish or validate.'}</p>
+                {universityMode === 'existing' ? (
+                  <select required value={university} onChange={(e) => setUniversity(e.target.value)} className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md">
+                    <option value="">{t('auth.selectUniversity')}</option>
+                    {universities.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                  </select>
+                ) : null}
+                <p className="font-body text-body-sm text-light-on-surface-variant">{t('auth.universityAffiliationReview')}</p>
               </div>
             ) : role === 'STUDENT' ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -342,7 +354,7 @@ export default function RegisterPage() {
                   </datalist>
                 </div>
               </div>
-            ) : (
+            ) : role === 'COMPANY' || universityMode === 'new' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label className="font-label text-label-md text-light-on-surface">
@@ -368,7 +380,7 @@ export default function RegisterPage() {
                   />
                 </div>
               </div>
-            )}
+            ) : null}
 
             {error && (
               <div
@@ -382,7 +394,7 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              disabled={submitting || (role !== 'UNIVERSITY_REPRESENTATIVE' && (taxonomyLoading || Boolean(countriesError) || !country))}
+              disabled={submitting || ((role !== 'UNIVERSITY_REPRESENTATIVE' || universityMode === 'new') && (taxonomyLoading || Boolean(countriesError) || !country)) || (role === 'UNIVERSITY_REPRESENTATIVE' && universityMode === 'existing' && !university)}
               className="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60"
             >
               {submitting ? t('auth.creatingAccount') : t('auth.submitRegister')}

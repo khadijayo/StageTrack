@@ -9,11 +9,9 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from .throttles import LoginRateThrottle
-from .models import User
 from .serializers import (
     CompanyRegistrationSerializer, CurrentUserSerializer,
-    PasswordChangeSerializer, StudentRegistrationSerializer, UniversityRegistrationSerializer,
-    UniversityRepresentativeRegistrationSerializer,
+    PasswordChangeSerializer, StudentRegistrationSerializer, UniversityRepresentativeRegistrationSerializer,
 )
 
 
@@ -29,11 +27,6 @@ class StudentRegistrationView(generics.CreateAPIView):
 class CompanyRegistrationView(generics.CreateAPIView):
     permission_classes = (permissions.AllowAny,)
     serializer_class = CompanyRegistrationSerializer
-
-
-class UniversityRegistrationView(generics.CreateAPIView):
-    permission_classes = (permissions.AllowAny,)
-    serializer_class = UniversityRegistrationSerializer
 
 
 class UniversityRepresentativeRegistrationView(generics.CreateAPIView):
