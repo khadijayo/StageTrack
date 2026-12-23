@@ -207,6 +207,10 @@ export const TRANSLATIONS = {
       submitRegister: 'Create account',
       signingIn: 'Signing in...',
       creatingAccount: 'Creating account...',
+      selectCountry: 'Select a country',
+      countriesLoading: 'Loading countries...',
+      countryRequired: 'Select a country to continue.',
+      retryCountries: 'Retry',
     },
     footer: {
       desc: 'StageTrack connects students with internships, summer placements and final-year projects at verified companies in Algeria and around the world.',
@@ -439,6 +443,10 @@ export const TRANSLATIONS = {
       submitRegister: 'Créer le compte',
       signingIn: 'Connexion...',
       creatingAccount: 'Création du compte...',
+      selectCountry: 'Sélectionner un pays',
+      countriesLoading: 'Chargement des pays...',
+      countryRequired: 'Sélectionnez un pays pour continuer.',
+      retryCountries: 'Réessayer',
     },
     footer: {
       desc: 'StageTrack relie les étudiants aux stages, stages d’été et PFE au sein d’entreprises vérifiées en Algérie et à l’international.',

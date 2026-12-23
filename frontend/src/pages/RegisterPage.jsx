@@ -10,7 +10,7 @@ import { useTaxonomy } from '../hooks/useTaxonomy'
 export default function RegisterPage() {
   const { registerAndLogin } = useAuth()
   const { lang, setLang, t } = useLanguage()
-  const { countries, degrees, specialties } = useTaxonomy()
+  const { countries, degrees, specialties, loading: taxonomyLoading, countriesError, retryCountries } = useTaxonomy()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
@@ -47,6 +47,10 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    if (role !== 'UNIVERSITY_REPRESENTATIVE' && (!country || countriesError || taxonomyLoading)) {
+      setError(countriesError || (taxonomyLoading ? t('auth.countriesLoading') : t('auth.countryRequired')))
+      return
+    }
     setSubmitting(true)
 
     try {
@@ -60,8 +64,7 @@ export default function RegisterPage() {
           first_name: firstName,
           last_name: lastName,
           city,
-          country: countries.find((c) => c.name.toLowerCase() === country.trim().toLowerCase())?.id || null,
-          country_name: country,
+          country: Number(country),
           university_name: university,
           degree_level_name: degreeLevel,
           specialty_name: specialty,
@@ -73,7 +76,7 @@ export default function RegisterPage() {
           first_name: firstName,
           last_name: lastName,
           name: orgName,
-          country: countries.find((c) => c.name.toLowerCase() === country.trim().toLowerCase())?.id,
+          country: Number(country),
           city,
           website,
           contact_phone: contactPhone,
@@ -239,18 +242,24 @@ export default function RegisterPage() {
                   {t('auth.country')}
                 </label>
                 <select
-                  required={role !== 'STUDENT'}
+                  required
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                   className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md"
                 >
-                  <option value="">{t('filters.anyCountry')}</option>
+                  <option value="">{taxonomyLoading ? t('auth.countriesLoading') : t('auth.selectCountry')}</option>
                   {countries.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
                 </select>
+                {countriesError && (
+                  <div role="alert" className="text-light-error font-body text-body-sm">
+                    <span>{countriesError}</span>{' '}
+                    <button type="button" onClick={retryCountries} className="underline">{t('auth.retryCountries')}</button>
+                  </div>
+                )}
               </div>
               <div className="flex flex-col gap-1.5">
                 <label className="font-label text-label-md text-light-on-surface">
@@ -373,7 +382,7 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || (role !== 'UNIVERSITY_REPRESENTATIVE' && (taxonomyLoading || Boolean(countriesError) || !country))}
               className="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60"
             >
               {submitting ? t('auth.creatingAccount') : t('auth.submitRegister')}

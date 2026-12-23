@@ -12,7 +12,9 @@ from .email_services import account_email_token, send_password_reset_email
 
 class RegistrationAndAuthenticationTests(APITestCase):
     def setUp(self):
-        self.country = Country.objects.create(name="Algeria", slug="algeria", code="DZ")
+        self.country, _ = Country.objects.get_or_create(
+            code="DZ", defaults={"name": "Algeria", "slug": "algeria"}
+        )
         self.password = "StageTrackSecure2026!"
 
     def registration_data(self, **extra):
@@ -54,6 +56,27 @@ class RegistrationAndAuthenticationTests(APITestCase):
         response = self.client.post(reverse("register-university"), self.registration_data(name="University of Algiers", country=self.country.pk), format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(User.objects.get(email="student@example.com").universityprofile.name, "University of Algiers")
+
+    def test_company_and_university_registration_accept_numeric_country_id(self):
+        for role, endpoint, email, name in (
+            ("company", "register-company", "company-country@example.com", "Country Company"),
+            ("university", "register-university", "university-country@example.com", "Country University"),
+        ):
+            data = self.registration_data(email=email, name=name, country=self.country.pk)
+            response = self.client.post(reverse(endpoint), data, format="json")
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+            user = User.objects.get(email=email)
+            profile = user.companyprofile if role == "company" else user.universityprofile
+            self.assertEqual(profile.country_id, self.country.pk)
+
+    def test_student_registration_accepts_numeric_country_id(self):
+        response = self.client.post(
+            reverse("register-student"),
+            self.registration_data(email="student-country@example.com", country=self.country.pk),
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(User.objects.get(email="student-country@example.com").student_profile.country_id, self.country.pk)
 
     def test_login_uses_email_and_me_requires_authentication(self):
         user = User.objects.create_user(email="amel@example.com", password=self.password, role=User.Role.STUDENT)

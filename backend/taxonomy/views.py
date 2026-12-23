@@ -10,6 +10,7 @@ class PublicReferenceList(generics.ListAPIView):
 class CountryList(PublicReferenceList):
     queryset = Country.objects.all()
     serializer_class = CountrySerializer
+    pagination_class = None
 
 
 class SpecialtyList(PublicReferenceList):

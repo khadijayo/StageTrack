@@ -13,7 +13,7 @@ from .services import calculate_skill_match, check_eligibility
 
 class OpportunityRulesTests(APITestCase):
     def setUp(self):
-        self.country = Country.objects.create(name="Algeria", slug="algeria", code="DZ")
+        self.country = Country.objects.get(code="DZ")
         company_user = User.objects.create_user(email="company@example.com", password="Pass12345!", role=User.Role.COMPANY)
         self.company = CompanyProfile.objects.create(user=company_user, name="Northstar", country=self.country)
         student_user = User.objects.create_user(email="student@example.com", password="Pass12345!", role=User.Role.STUDENT)

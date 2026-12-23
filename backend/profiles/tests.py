@@ -14,7 +14,7 @@ from .models import StudentProfile
 
 class StudentDashboardTests(APITestCase):
     def test_dashboard_returns_total_saved_count_beyond_recent_items(self):
-        country = Country.objects.create(name="Algeria", slug="algeria", code="DZ")
+        country = Country.objects.get(code="DZ")
         student_user = User.objects.create_user(
             email="student@example.com",
             password="SecurePassword2026!",
@@ -58,11 +58,7 @@ class StudentDashboardTests(APITestCase):
 
 class StudentProfileOwnershipApiTests(APITestCase):
     def setUp(self):
-        self.country = Country.objects.create(
-            name="Algeria",
-            slug="algeria",
-            code="DZ",
-        )
+        self.country = Country.objects.get(code="DZ")
         self.user = User.objects.create_user(
             email="student@example.com",
             password="Pass12345!",

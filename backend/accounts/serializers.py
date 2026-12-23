@@ -116,7 +116,6 @@ class StudentRegistrationSerializer(RegistrationSerializer):
             if key in validated_data
         }
         for field, model, name_field in (
-            ("country", Country, "country_name"),
             ("university", UniversityProfile, "university_name"),
             ("degree_level", DegreeLevel, "degree_level_name"),
             ("specialty", Specialty, "specialty_name"),

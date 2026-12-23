@@ -15,7 +15,7 @@ from taxonomy.models import Country
 
 class UniversityManagementApiTests(APITestCase):
     def setUp(self):
-        self.country = Country.objects.create(name="Algeria", slug="algeria", code="DZ")
+        self.country = Country.objects.get(code="DZ")
         self.university, self.owner, self.owner_rep = self.create_university("University A", "university-a@example.com")
         self.other_university, self.other_owner, self.other_rep = self.create_university("University B", "university-b@example.com")
         self.student_user = User.objects.create_user(email="student-a@example.com", password="Pass12345!", role=User.Role.STUDENT)
@@ -158,7 +158,7 @@ class UniversityManagementApiTests(APITestCase):
 
 class CompanyApiOwnershipTests(APITestCase):
     def setUp(self):
-        self.country = Country.objects.create(name="Algeria", slug="algeria", code="DZ")
+        self.country = Country.objects.get(code="DZ")
         self.user = User.objects.create_user(email="owner-company@example.com", password="Pass12345!", role=User.Role.COMPANY)
         self.company = self.make_company(self.user, "Owner Company")
         self.other_user = User.objects.create_user(email="other-company@example.com", password="Pass12345!", role=User.Role.COMPANY)
