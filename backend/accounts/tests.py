@@ -1,8 +1,14 @@
+import os
+from io import StringIO
+from unittest.mock import patch
+
 from django.core import mail
+from django.core.management import call_command, CommandError
 from django.test import override_settings
 from django.apps import apps
 from django.db import connection
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 from taxonomy.models import Country
@@ -166,3 +172,111 @@ class RegistrationAndAuthenticationTests(APITestCase):
         user = User.objects.get(email="no-mail@example.com")
         Notification.objects.create(user=user, title="In-app", message="Still available.")
         self.assertEqual(len(mail.outbox), 0)
+
+
+class DemoDataCommandTests(APITestCase):
+    demo_password = "DemoSeedOnly!4826"
+
+    def run_seed(self, **options):
+        output = StringIO()
+        with patch.dict(os.environ, {"STAGETRACK_DEMO_PASSWORD": self.demo_password}):
+            call_command("seed_demo_data", stdout=output, **options)
+        return output.getvalue()
+
+    def test_seed_is_idempotent_and_builds_dashboard_relationships(self):
+        from applications.models import Application
+        from opportunities.models import Opportunity
+        from organizations.models import CompanyProfile, UniversityProfile, UniversityRepresentative
+        from profiles.models import StudentProfile
+
+        output = self.run_seed()
+        self.assertIn("CompanyProfile: 12", output)
+        self.assertIn("UniversityProfile: 8", output)
+        self.assertIn("Opportunity: 36", output)
+        self.assertIn("StudentProfile: 18", output)
+        self.assertIn("passwords are not printed", output)
+
+        before = {
+            "users": User.objects.count(),
+            "companies": CompanyProfile.objects.count(),
+            "universities": UniversityProfile.objects.count(),
+            "opportunities": Opportunity.objects.count(),
+            "students": StudentProfile.objects.count(),
+            "applications": Application.objects.count(),
+        }
+        second_output = self.run_seed()
+        after = {
+            "users": User.objects.count(),
+            "companies": CompanyProfile.objects.count(),
+            "universities": UniversityProfile.objects.count(),
+            "opportunities": Opportunity.objects.count(),
+            "students": StudentProfile.objects.count(),
+            "applications": Application.objects.count(),
+        }
+        self.assertEqual(before, after)
+        self.assertIn("no new records", second_output)
+
+        self.assertEqual(User.objects.filter(email__endswith="@demo.invalid").count(), 38)
+        self.assertEqual(CompanyProfile.objects.filter(name__startswith="Demo ").count(), 12)
+        self.assertEqual(UniversityProfile.objects.filter(name__startswith="Demo ").count(), 8)
+        self.assertEqual(UniversityRepresentative.objects.filter(status=UniversityRepresentative.Status.VERIFIED).count(), 8)
+        self.assertEqual(StudentProfile.objects.filter(user__email__endswith="@demo.invalid").count(), 18)
+        self.assertEqual(Opportunity.objects.filter(title__startswith="[DEMO-").count(), 36)
+        self.assertEqual(Opportunity.objects.filter(status=Opportunity.Status.PUBLISHED, application_deadline__gte=timezone.now()).count(), 32)
+        self.assertEqual(Application.objects.filter(student__user__email__endswith="@demo.invalid").count(), 36)
+        self.assertFalse(Application.objects.exclude(student__user__role=User.Role.STUDENT).exists())
+        self.assertFalse(Application.objects.exclude(opportunity__company__user__role=User.Role.COMPANY).exists())
+        self.assertFalse(
+            UniversityRepresentative.objects.exclude(user__role=User.Role.UNIVERSITY_REPRESENTATIVE)
+            .filter(user__email__endswith="@demo.invalid").exists()
+        )
+
+        student = User.objects.get(email="student01@demo.invalid")
+        company = User.objects.get(email="company01@demo.invalid")
+        representative = User.objects.get(email="university01@demo.invalid")
+        self.client.force_authenticate(student)
+        student_dashboard = self.client.get(reverse("student-dashboard"))
+        self.assertEqual(student_dashboard.status_code, status.HTTP_200_OK)
+        self.assertGreater(student_dashboard.data["saved_count"], 0)
+        self.assertTrue(student_dashboard.data["recent_applications"])
+
+        self.client.force_authenticate(company)
+        company_dashboard = self.client.get(reverse("company-dashboard"))
+        self.assertEqual(company_dashboard.status_code, status.HTTP_200_OK)
+        self.assertTrue(company_dashboard.data["active_offers"])
+        self.assertGreater(company_dashboard.data["total_applicants"], 0)
+
+        self.client.force_authenticate(representative)
+        university_dashboard = self.client.get(reverse("university-dashboard"))
+        self.assertEqual(university_dashboard.status_code, status.HTTP_200_OK)
+        self.assertTrue(university_dashboard.data["recommended_opportunities"])
+        self.assertTrue(university_dashboard.data["partner_companies"])
+        self.assertGreater(university_dashboard.data["placement_summaries"]["total"], 0)
+
+        public_opportunities = self.client.get(reverse("opportunity-list"))
+        self.assertEqual(public_opportunities.status_code, status.HTTP_200_OK)
+        self.assertGreaterEqual(public_opportunities.data["count"], 30)
+
+    @override_settings(IS_PRODUCTION=True)
+    def test_production_requires_explicit_confirmation(self):
+        output = StringIO()
+        with patch.dict(os.environ, {"STAGETRACK_DEMO_PASSWORD": self.demo_password}):
+            with self.assertRaisesMessage(CommandError, "--confirm-production"):
+                call_command("seed_demo_data", stdout=output)
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_existing_non_demo_account_is_not_overwritten(self):
+        User.objects.create_user(
+            email="company01@demo.invalid",
+            password="SomeOriginal!Password4826",
+            first_name="Actual",
+            last_name="Account",
+            role=User.Role.COMPANY,
+        )
+        with patch.dict(os.environ, {"STAGETRACK_DEMO_PASSWORD": self.demo_password}):
+            with self.assertRaisesMessage(CommandError, "non-demo account"):
+                call_command("seed_demo_data", stdout=StringIO())
+        original = User.objects.get(email="company01@demo.invalid")
+        self.assertEqual(original.first_name, "Actual")
+        self.assertTrue(original.check_password("SomeOriginal!Password4826"))
+        self.assertEqual(User.objects.count(), 1)
