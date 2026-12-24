@@ -186,12 +186,8 @@ export default function OpportunityDetailModal({
                   <span>
                     {t('opportunities.eligibilityTitle')}:{' '}
                     {eligibility.eligible
-                      ? lang === 'fr'
-                        ? 'Éligible'
-                        : 'Eligible'
-                      : lang === 'fr'
-                        ? 'Non éligible'
-                        : 'Not eligible'}
+                      ? t('opportunities.acceptingApplications')
+                      : t('opportunities.applicationsClosed')}
                   </span>
                 </div>
                 {Array.isArray(eligibility.reasons) && eligibility.reasons.length > 0 && (
@@ -205,21 +201,32 @@ export default function OpportunityDetailModal({
             )}
 
             {skillMatch && (
-              <div className="rounded-md p-4 bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-4">
+              <div className="rounded-md p-4 bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="font-label text-label-md text-light-on-surface">
                     {t('opportunities.skillMatchTitle')}
                   </p>
                   <p className="font-body text-body-sm text-light-on-surface-variant">
-                    {skillMatch.matched_skills?.length || 0}{' '}
-                    {lang === 'fr' ? 'compétences correspondantes' : 'matched skills'} ·{' '}
-                    {skillMatch.missing_skills?.length || 0}{' '}
-                    {lang === 'fr' ? 'manquantes' : 'missing'}
+                    {skillMatch.matched_skills?.length || 0} {t('opportunities.matchedSkills').toLowerCase()} ·{' '}
+                    {skillMatch.missing_skills?.length || 0} {t('opportunities.missingSkills').toLowerCase()}
                   </p>
                 </div>
                 <span className="font-headline text-headline-md text-light-secondary tabular-nums">
                   {skillMatch.compatibility_percentage}%
                 </span>
+                </div>
+                {(skillMatch.matched_skills?.length > 0 || skillMatch.missing_skills?.length > 0) && (
+                  <div className="font-body text-body-sm text-light-on-surface-variant">
+                    {skillMatch.matched_skills?.length > 0 && (
+                      <p><span className="font-label text-light-on-surface">{t('opportunities.matchedSkills')}:</span>{' '}{skillMatch.matched_skills.map((skill) => skill.name).join(', ')}</p>
+                    )}
+                    {skillMatch.missing_skills?.length > 0 && (
+                      <p className="mt-1"><span className="font-label text-light-on-surface">{t('opportunities.missingSkills')}:</span>{' '}{skillMatch.missing_skills.map((skill) => skill.name).join(', ')}</p>
+                    )}
+                  </div>
+                )}
+                <p className="font-body text-body-sm text-light-on-surface-variant">{t('opportunities.profileMatchNote')}</p>
               </div>
             )}
 
@@ -249,6 +256,7 @@ export default function OpportunityDetailModal({
 
             {isAuthenticated && user?.role === 'STUDENT' && !success && (
               <form onSubmit={handleApply} className="flex flex-col gap-3 pt-2 border-t border-light-outline-variant">
+                <p className="font-body text-body-sm text-light-on-surface-variant">{t('opportunities.applicationEncouragement')}</p>
                 <label className="font-label text-label-md text-light-on-surface">
                   {t('opportunities.coverLetter')}
                 </label>
@@ -286,8 +294,8 @@ export default function OpportunityDetailModal({
               <div className="pt-3 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
                 <p className="font-body text-body-sm text-light-on-surface-variant">
                   {lang === 'fr'
-                    ? 'Connectez-vous en tant qu’étudiant pour vérifier votre éligibilité et postuler.'
-                    : 'Sign in as a student to check your eligibility and apply.'}
+                  ? 'Connectez-vous en tant qu’étudiant pour consulter cette offre et postuler.'
+                    : 'Sign in as a student to review this opportunity and apply.'}
                 </p>
                 <Link
                   to="/login"

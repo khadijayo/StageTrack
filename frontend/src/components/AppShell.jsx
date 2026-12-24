@@ -338,9 +338,11 @@ export default function AppShell() {
                       ? `${user.first_name} ${user.last_name}`.trim()
                       : user?.email}
                   </p>
-                  <p className="font-body text-body-sm text-light-on-surface-variant truncate">
-                    {user?.email}
-                  </p>
+                  {!user?.is_demo_account && (
+                    <p className="font-body text-body-sm text-light-on-surface-variant truncate">
+                      {user?.email}
+                    </p>
+                  )}
                 </div>
               </div>
             )}

@@ -26,8 +26,9 @@ class ApplicationCreateSerializer(serializers.ModelSerializer):
         opportunity = self.context["opportunity"]
         if Application.objects.filter(student=student, opportunity=opportunity).exists():
             raise serializers.ValidationError("You have already applied to this opportunity.")
-        if not check_eligibility(student, opportunity)["eligible"]:
-            raise serializers.ValidationError("You do not meet the opportunity's eligibility requirements.")
+        availability = check_eligibility(student, opportunity)
+        if not availability["eligible"]:
+            raise serializers.ValidationError({"opportunity": availability["reasons"]})
         required_labels = {str(label).strip().casefold() for label in opportunity.required_documents if str(label).strip()}
         provided_labels = {document["label"].strip().casefold() for document in attrs.get("documents", [])}
         has_cv = bool(attrs.get("submitted_cv") or student.cv)

@@ -1,6 +1,6 @@
 # StageTrack Demo Data Guide
 
-The `seed_demo_data` management command creates fictional, visibly marked records for product demos. It is never invoked automatically by deployment or application startup. It uses existing models and choices, creates missing taxonomy entries, and does not update or delete existing records.
+The `seed_demo_data` management command creates fictional records for product demos. It is never invoked automatically by deployment or application startup. It uses existing models and choices, creates missing taxonomy entries, and refreshes content only for accounts marked as seed-created. It never deletes records or edits accounts that are not marked as demo accounts.
 
 ## What it creates
 
@@ -28,11 +28,11 @@ On an empty database apart from the country migration, the current seed set is:
 | Placements / demo placement consents / consent history | 6 / 6 / 6 |
 | In-app notifications | 54 |
 
-These are first-run expected counts for an otherwise empty app database. Existing matching taxonomies or demo records are reused, so the command reports only records newly created by that invocation. Every profile, opportunity, announcement, application activity, placement, and agreement has a demo marker; demo account addresses use the reserved `.invalid` suffix. Websites use `example.com` placeholders.
+These are first-run expected counts for an otherwise empty app database. Existing matching taxonomies and seeded records are reused, so the command reports only records newly created by that invocation. A private `is_demo_account` field identifies seeded account owners; associated records can be identified through their demo-owned relationships. Account addresses use the reserved `.invalid` suffix. Organization websites are left blank until real addresses are supplied.
 
 ## Demo account login
 
-The command creates accounts with these email patterns:
+The command creates accounts with these email patterns. These are the internal demo account identifiers; normal names and profile content are shown in the website:
 
 - Companies: `company01@demo.invalid` through `company12@demo.invalid`
 - University representatives: `university01@demo.invalid` through `university08@demo.invalid`
@@ -70,11 +70,11 @@ unset STAGETRACK_DEMO_PASSWORD
 
 The production flag is required when `DJANGO_ENV=production` or when the command detects a non-loopback PostgreSQL host. The command does not change Render environment variables. Do not add the password to source control or a committed `.env` file. The output lists only per-model creation counts and never prints credentials.
 
-If the command refuses due to existing non-demo account/profile data, stop and inspect the conflict. Do not rename or repurpose that account to make the seed pass.
+If the command refuses due to an existing account at a reserved email that is not marked as demo, stop and inspect the conflict. Do not rename or repurpose that account to make the seed pass. Migration `0005_demo_account_marker` marks previously seeded accounts by their reserved address and their old `Demo` first name; it does not change account names or other profile data.
 
 ## Identify and remove demo data safely
 
-Identify accounts by `@demo.invalid`, organizations by their `Demo ` names and `[DEMO DATA — FICTIONAL ...]` descriptions, opportunities by `[DEMO-` titles, and related activity by `[DEMO]` text or `DEMO-` agreement/policy references. Review those rows and their foreign-key references in Django Admin or a read-only Django shell first.
+Identify accounts by `is_demo_account=True` (and the reserved `@demo.invalid` address). Follow their organization/profile ownership and foreign keys to find related seed records. Older rows may still contain `[DEMO]` markers until the command refreshes their content. Review those rows and their foreign-key references in Django Admin or a read-only Django shell first.
 
 Deleting a demo company or university cascades to its opportunities, agreements, announcements, reposts, and some activity. Demo opportunities may also have applications created by real accounts after the seed. Before removing anything, back up the database and check whether demo opportunities have non-demo applicants or whether any demo organization has acquired non-demo relationships. Preserve those relationships and remove only reviewed demo-owned records. There is intentionally no automatic delete option in the seed command.
 

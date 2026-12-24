@@ -50,10 +50,12 @@ export default function SettingsPage() {
           {lang === 'fr' ? 'Informations du compte' : 'Account details'}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-body text-body-md">
-          <div>
-            <p className="text-body-sm text-light-on-surface-variant">{t('auth.email')}</p>
-            <p className="font-label text-light-on-surface">{user?.email}</p>
-          </div>
+          {!user?.is_demo_account && (
+            <div>
+              <p className="text-body-sm text-light-on-surface-variant">{t('auth.email')}</p>
+              <p className="font-label text-light-on-surface">{user?.email}</p>
+            </div>
+          )}
           <div>
             <p className="text-body-sm text-light-on-surface-variant">
               {lang === 'fr' ? 'Nom complet' : 'Full name'}

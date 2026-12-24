@@ -1,4 +1,4 @@
-from opportunities.services import calculate_skill_match, check_eligibility
+from opportunities.services import calculate_skill_match
 from profiles.models import StudentProfile
 from .models import Notification
 
@@ -27,8 +27,6 @@ def notify_university_students(university, *, category, title, message, target_u
 def notify_students_of_matching_opportunity(opportunity):
     """Notify eligible students whose skills overlap a newly published offer."""
     for student in StudentProfile.objects.select_related("user", "country", "degree_level", "specialty", "university").prefetch_related("skills"):
-        if not check_eligibility(student, opportunity)["eligible"]:
-            continue
         match = calculate_skill_match(student, opportunity)
         if opportunity.required_skills.exists() and not match["matched_skills"]:
             continue

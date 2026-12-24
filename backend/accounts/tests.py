@@ -187,7 +187,7 @@ class DemoDataCommandTests(APITestCase):
         from applications.models import Application
         from opportunities.models import Opportunity
         from organizations.models import CompanyProfile, UniversityProfile, UniversityRepresentative
-        from profiles.models import StudentProfile
+        from profiles.models import StudentProfile, StudentProject
 
         output = self.run_seed()
         self.assertIn("CompanyProfile: 12", output)
@@ -195,6 +195,20 @@ class DemoDataCommandTests(APITestCase):
         self.assertIn("Opportunity: 36", output)
         self.assertIn("StudentProfile: 18", output)
         self.assertIn("passwords are not printed", output)
+
+        company_profile = CompanyProfile.objects.get(user__email="company01@demo.invalid")
+        company_profile.name = "Demo Atlas Codeworks"
+        company_profile.description = "[DEMO DATA — FICTIONAL COMPANY] Builds fictional workflow products."
+        company_profile.save(update_fields=("name", "description"))
+        company_profile.user.first_name = "Demo"
+        company_profile.user.save(update_fields=("first_name",))
+        first_opportunity = Opportunity.objects.get(company=company_profile, title="Backend Engineering Intern")
+        first_opportunity.title = "[DEMO-01] Backend Engineering Intern"
+        first_opportunity.description = "[DEMO DATA] Fictional internship description."
+        first_opportunity.save(update_fields=("title", "description"))
+        project = StudentProject.objects.filter(student__user__email="student01@demo.invalid").first()
+        project.title = "[DEMO] Student portfolio project 01"
+        project.save(update_fields=("title",))
 
         before = {
             "users": User.objects.count(),
@@ -215,13 +229,26 @@ class DemoDataCommandTests(APITestCase):
         }
         self.assertEqual(before, after)
         self.assertIn("no new records", second_output)
+        company_profile.refresh_from_db()
+        company_profile.user.refresh_from_db()
+        self.assertEqual(company_profile.name, "Atlas Codeworks")
+        self.assertNotIn("DEMO", company_profile.description)
+        self.assertEqual(company_profile.user.first_name, "Atlas Codeworks")
+        self.assertFalse(Opportunity.objects.filter(company=company_profile, title__startswith="[DEMO-").exists())
+        self.assertEqual(Opportunity.objects.filter(company=company_profile, title="Backend Engineering Intern").count(), 1)
+        self.assertFalse(StudentProject.objects.filter(student__user__email="student01@demo.invalid", title__startswith="[DEMO]").exists())
 
         self.assertEqual(User.objects.filter(email__endswith="@demo.invalid").count(), 38)
-        self.assertEqual(CompanyProfile.objects.filter(name__startswith="Demo ").count(), 12)
-        self.assertEqual(UniversityProfile.objects.filter(name__startswith="Demo ").count(), 8)
+        self.assertEqual(CompanyProfile.objects.filter(user__is_demo_account=True).count(), 12)
+        self.assertEqual(UniversityProfile.objects.filter(user__is_demo_account=True).count(), 8)
         self.assertEqual(UniversityRepresentative.objects.filter(status=UniversityRepresentative.Status.VERIFIED).count(), 8)
         self.assertEqual(StudentProfile.objects.filter(user__email__endswith="@demo.invalid").count(), 18)
-        self.assertEqual(Opportunity.objects.filter(title__startswith="[DEMO-").count(), 36)
+        self.assertEqual(Opportunity.objects.filter(company__user__is_demo_account=True).count(), 36)
+        self.assertEqual(User.objects.filter(is_demo_account=True).count(), 38)
+        self.assertFalse(CompanyProfile.objects.filter(name__startswith="Demo ").exists())
+        self.assertFalse(UniversityProfile.objects.filter(name__startswith="Demo ").exists())
+        self.assertFalse(Opportunity.objects.filter(title__startswith="[DEMO-").exists())
+        self.assertFalse(StudentProfile.objects.filter(user__is_demo_account=True, projects__title__startswith="[DEMO]").exists())
         self.assertEqual(Opportunity.objects.filter(status=Opportunity.Status.PUBLISHED, application_deadline__gte=timezone.now()).count(), 32)
         self.assertEqual(Application.objects.filter(student__user__email__endswith="@demo.invalid").count(), 36)
         self.assertFalse(Application.objects.exclude(student__user__role=User.Role.STUDENT).exists())

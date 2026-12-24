@@ -6,7 +6,7 @@ from rest_framework.test import APITestCase
 from accounts.models import User
 from organizations.models import CompanyProfile
 from profiles.models import StudentProfile
-from taxonomy.models import Country, Skill
+from taxonomy.models import Country, DegreeLevel, Skill
 from .models import Opportunity
 from .services import calculate_skill_match, check_eligibility
 
@@ -38,6 +38,15 @@ class OpportunityRulesTests(APITestCase):
         match = calculate_skill_match(self.student, self.offer)
         self.assertEqual(match["compatibility_percentage"], 50)
         self.assertEqual([item["name"] for item in match["missing_skills"]], ["Django"])
+
+    def test_profile_requirements_do_not_change_application_availability(self):
+        degree = DegreeLevel.objects.create(name="Doctorate", slug="doctorate")
+        self.offer.degree_requirements.add(degree)
+        self.offer.applicant_scope = Opportunity.ApplicantScope.INTERNATIONAL
+        self.offer.save(update_fields=("applicant_scope",))
+        result = check_eligibility(self.student, self.offer)
+        self.assertTrue(result["eligible"])
+        self.assertEqual(result["reasons"], [])
 
     def test_closed_and_expired_offers_are_ineligible(self):
         self.offer.status = Opportunity.Status.CLOSED

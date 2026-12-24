@@ -15,7 +15,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "email", "email_verified", "first_name", "last_name", "role", "university_id", "university_name", "university_verified", "university_representative_status")
+        fields = ("id", "email", "email_verified", "is_demo_account", "first_name", "last_name", "role", "university_id", "university_name", "university_verified", "university_representative_status")
         read_only_fields = fields
 
     def get_university_id(self, obj) -> int | None:

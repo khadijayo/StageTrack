@@ -115,9 +115,8 @@ class EligibilityView(APIView):
     @extend_schema(responses=EligibilityResultSerializer)
 
     def get(self, request, pk):
-        student = get_object_or_404(StudentProfile, user=request.user)
         opportunity = get_object_or_404(Opportunity, pk=pk)
-        return Response(check_eligibility(student, opportunity))
+        return Response(check_eligibility(None, opportunity))
 
 
 class SkillMatchView(APIView):
@@ -126,8 +125,8 @@ class SkillMatchView(APIView):
     @extend_schema(responses=SkillMatchResultSerializer)
 
     def get(self, request, pk):
-        student = get_object_or_404(StudentProfile, user=request.user)
         opportunity = get_object_or_404(Opportunity, pk=pk)
+        student = StudentProfile.objects.filter(user=request.user).first()
         return Response(calculate_skill_match(student, opportunity))
 
 
@@ -136,11 +135,11 @@ class ApplyToOpportunityView(APIView):
 
     @extend_schema(request=ApplicationCreateSerializer, responses={201: ApplicationCreateSerializer})
     def post(self, request, pk):
-        student = get_object_or_404(StudentProfile, user=request.user)
+        student, _ = StudentProfile.objects.get_or_create(user=request.user)
         opportunity = get_object_or_404(Opportunity, pk=pk)
         eligibility = check_eligibility(student, opportunity)
         if not eligibility["eligible"]:
-            raise ValidationError({"eligibility": eligibility})
+            raise ValidationError({"opportunity": eligibility["reasons"]})
         serializer = ApplicationCreateSerializer(data=request.data, context={"request": request, "student": student, "opportunity": opportunity})
         serializer.is_valid(raise_exception=True)
         try:
